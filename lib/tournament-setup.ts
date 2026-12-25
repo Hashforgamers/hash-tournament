@@ -2,13 +2,24 @@
 export function localDateTime(date: Date | null): string {
   if (!date || !Number.isFinite(date.getTime())) return '';
   const pad = (value: number) => String(value).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return `${String(date.getFullYear()).padStart(4, "0")}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 /** Ends 5 hours later; online entries close an hour before the start, or at the start when that hour has begun. */
 export function suggestedSchedule(start: Date, now = new Date()) {
   const deadline = new Date(start.getTime() - 60 * 60 * 1000);
   return { end: new Date(start.getTime() + 5 * 60 * 60 * 1000), deadline: deadline > now ? deadline : new Date(start) };
+}
+
+/** The end and the entry deadline after the start moved from `last` to `start`: they keep their distance to it. */
+export function movedSchedule(start: Date, last: Date | null, old: { end: Date | null; deadline: Date | null }, now = new Date()) {
+  const suggested = suggestedSchedule(start, now);
+  if (!last) return { end: old.end || suggested.end, deadline: old.deadline || suggested.deadline };
+  const move = start.getTime() - last.getTime();
+  const follow = (date: Date) => new Date(date.getTime() + move);
+  // At the start itself means that the usual hour before it had begun, so it goes back to that hour.
+  const deadline = old.deadline && old.deadline.getTime() !== last.getTime() ? follow(old.deadline) : suggested.deadline;
+  return { end: old.end ? follow(old.end) : suggested.end, deadline: start > now && deadline <= now ? suggested.deadline : deadline };
 }
 
 /** The next `count` days, today first. */

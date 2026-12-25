@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { Plus, X } from "lucide-react";
 import { ImagePick } from "@/components/image-pick";
@@ -10,7 +10,7 @@ import { FieldError, invalidProps } from "@/components/ui/field-error";
 import { useHost } from "@/components/shell";
 import { errorField } from "@/lib/api";
 import { HOST_FIELD_OF, POINT_PRESETS, ROOM_SIZE, defaultPoints, hostErrors, hostPayload, platformFee, type HostErrors, type HostForm } from "@/lib/setup";
-import { FORMAT_LABEL, GAMES, cleanPrizes, localDateTime, rupees, suggestedSchedule, type Format } from "@/lib/tournament-setup";
+import { FORMAT_LABEL, GAMES, cleanPrizes, localDateTime, movedSchedule, rupees, type Format } from "@/lib/tournament-setup";
 import { cn } from "@/lib/utils";
 
 const TEAM_SIZES = [["1", "Solo"], ["2", "Duo"], ["4", "Squad of 4"], ["5", "Team of 5"]];
@@ -31,6 +31,8 @@ export function OrganizerTournamentForm({ initial, status, hasEntries = false, d
   const publishing = checked === "published" || status === "live";
   const errors: HostErrors = { ...(checked ? hostErrors(form, new Date(), status === "new", publishing, rules.esports) : {}), ...server };
 
+  // The last full start: while a date is typed the field is empty or holds a year such as 0002.
+  const lastStart = useRef(initial.start);
   const patch = (values: Partial<HostForm>) => {
     setForm((f) => ({ ...f, ...values }));
     setServer({});
@@ -48,9 +50,10 @@ export function OrganizerTournamentForm({ initial, status, hasEntries = false, d
     <Field id={`t-${key}`} label={label} error={errors[key]}>
       {(props) => <input {...props} type="datetime-local" className={input} value={localDateTime(form[key])} onChange={(e) => {
         const value = e.target.value ? new Date(e.target.value) : null;
-        // The end and the entry deadline follow the start until the host sets them.
-        const suggested = key === "start" && value && !form.end ? suggestedSchedule(value) : {};
-        patch({ ...suggested, [key]: value });
+        if (key === "start" && value && value.getFullYear() > 2000) {
+          patch({ start: value, ...movedSchedule(value, lastStart.current, form) });
+          lastStart.current = value;
+        } else patch({ [key]: value });
       }} />}
     </Field>
   );

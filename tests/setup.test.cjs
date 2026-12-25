@@ -96,3 +96,15 @@ test('the platform fee follows the size and the kind of entry',()=>{
 test('the UPI link carries the account of the college and nothing breaks out of it',()=>{
  assert.equal(o.upiLink({name:'A & B College',upi:'fees@bank'},250,'Owls 1A2B'),'upi://pay?pa=fees%40bank&pn=A%20%26%20B%20College&am=250.00&cu=INR&tn=Owls%201A2B');
 });
+
+test('the end and the entry deadline follow the start',()=>{
+  const at=(text)=>new Date(`2026-12-${text}:00`), now=at('25T17:00');
+  const show=(s)=>[s.end,s.deadline].map((d)=>d.getTime());
+  const first=setup.movedSchedule(at('25T19:10'),null,{end:null,deadline:null},now);
+  assert.deepEqual(show(first),[at('26T00:10'),at('25T18:10')].map(Number));
+  // moved six days: both move too, also when the host set them
+  assert.deepEqual(show(setup.movedSchedule(at('31T19:10'),at('25T19:10'),first,now)),[at('31T19:10').getTime()+5*3600e3,at('31T18:10').getTime()]);
+  assert.deepEqual(show(setup.movedSchedule(at('31T19:10'),at('25T19:10'),{end:at('25T22:00'),deadline:at('24T12:00')},now)),[at('31T22:00'),at('30T12:00')].map(Number));
+  // a deadline that would be over already is suggested again
+  assert.deepEqual(show(setup.movedSchedule(at('25T20:00'),at('31T19:00'),{end:at('31T22:00'),deadline:at('30T12:00')},now)),[at('25T23:00'),at('25T19:00')].map(Number));
+});

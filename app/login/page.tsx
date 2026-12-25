@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Brand } from "@/components/brand";
 import { PassCard } from "@/components/pass-card";
 import { Field, input, problem } from "@/components/ui";
 import { Button } from "@/components/ui/button";
@@ -60,14 +61,16 @@ export default function Login() {
 
   return (
     <div className="min-h-dvh">
-      <header className="bg-rail text-white">
-        <div className="mx-auto max-w-[1120px] px-4 pb-12 pt-5 sm:px-8 lg:pb-0">
-          <div className="flex items-center gap-2.5"><Image src="/hash_for_gamer_logo.png" alt="" width={40} height={40} priority className="rounded-lg" /><span className="narrow text-lg font-bold">Hash Tournaments</span></div>
-          <div className="mt-8 grid items-start gap-8 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16">
+      <header className="relative overflow-hidden">
+        <Image src="/hero.webp" alt="" fill priority sizes="100vw" className="object-cover opacity-30" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/75 to-black" />
+        <div className="relative mx-auto max-w-[1500px] px-4 pb-14 pt-4 sm:px-8 lg:pb-20">
+          <nav aria-label="Main" className="flex items-center justify-between gap-6"><Brand /><a className="font-tech whitespace-nowrap text-white/75 hover:text-white" href={`${WEBSITE_URL}/host-a-tournament`}>How it works</a></nav>
+          <div className="mt-10 grid items-center gap-10 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16">
             <div>
-              <h1 className="narrow max-w-xl text-4xl font-extrabold sm:text-5xl">Run your esports tournament from one desk</h1>
-              <p className="mt-4 max-w-lg text-lg text-white/85">For colleges, clubs and esports teams. Hash checks every host first, so players know the tournament is real.</p>
-              <div className="mt-7 max-w-md rounded-xl bg-card p-5 text-foreground lg:mb-14">
+              <h1 className="font-display text-[clamp(3.2rem,8vw,7rem)] !leading-[0.92]"><span className="block">Your cup.</span><span className="brand-text block">One desk.</span></h1>
+              <p className="mt-5 max-w-xl text-lg text-white/75">Run your esports tournament from the first entry to the last prize. For colleges, clubs and esports teams that Hash has checked.</p>
+              <div className="mt-8 max-w-lg rounded-xl border border-white/10 bg-card/90 p-6">
                 <h2 className="text-xl font-bold">{sent ? "Check your email" : "Sign in or apply as a host"}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">{sent ? <>We sent a 6-digit code to <strong className="text-foreground">{email.trim()}</strong>.</> : "We email you a code. You need no password."}</p>
                 <form className="mt-4 grid gap-3" onSubmit={(e) => { e.preventDefault(); void (sent ? verify() : send()); }}>
@@ -89,14 +92,14 @@ export default function Login() {
                 </form>
               </div>
             </div>
-            <div className="hidden lg:block" aria-hidden="true"><PassCard pass={SAMPLE} className="translate-y-6 ring-1 ring-white/25" /></div>
+            <div className="hidden lg:block" aria-hidden="true"><PassCard pass={SAMPLE} className="rotate-3" /></div>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1120px] space-y-14 px-4 py-12 sm:px-8 lg:pt-24">
+      <main className="mx-auto max-w-[1500px] space-y-16 px-4 py-14 sm:px-8">
         <section>
-          <h2 className="narrow text-3xl font-bold">What happens on the day</h2>
+          <h2 className="font-display text-4xl sm:text-5xl">What happens on the day</h2>
           <ol className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-5">
             {DAY.map(([title, text], i) => (
               <li key={title} className="border-t-[3px] border-primary pt-3"><h3 className="text-lg font-bold"><span className="mr-2 text-primary">{i + 1}</span>{title}</h3><p className="mt-1 text-sm text-muted-foreground">{text}</p></li>
@@ -105,12 +108,12 @@ export default function Login() {
         </section>
         <section className="grid gap-8 lg:grid-cols-2 lg:gap-16">
           <div>
-            <h2 className="narrow text-3xl font-bold">Who can host</h2>
+            <h2 className="font-display text-4xl sm:text-5xl">Who can host</h2>
             <p className="mt-3">You can create a tournament after Hash has verified you. Send your PAN and one ID, and pay the verification fee once. A college also needs approval from a faculty member, sent from the official college email.</p>
             <p className="mt-3">Entry is free for players. Only a verified college can charge for entry, and players pay that college directly.</p>
           </div>
           <div>
-            <h2 className="narrow text-3xl font-bold">What Hash does with money</h2>
+            <h2 className="font-display text-4xl sm:text-5xl">What Hash does with money</h2>
             <p className="mt-3">You pay Hash a fixed platform fee by tournament size, and you see it before you publish. Hash takes no share of anything else.</p>
             <p className="mt-3">Entry fees, sponsor money and prizes never pass through Hash. The host collects, pays and answers for them.</p>
           </div>

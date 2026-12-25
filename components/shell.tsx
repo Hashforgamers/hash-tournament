@@ -1,12 +1,13 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { BadgeCheck, Building2, LogOut, ReceiptIndianRupee, Trophy, Users } from "lucide-react";
+import { Brand } from "@/components/brand";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { HashLoader } from "@/components/ui/hash-loader";
 import { clearHostToken, hostApi, hostToken, type Can, type HostStatus, type Me } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -41,58 +42,63 @@ export function OrganizerShell({ children }: { children: React.ReactNode }) {
   if (!me) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-3 px-4 text-center">
-        {error ? <><p role="alert" className="text-sm text-red-700">{error}</p><Button variant="outline" onClick={load}>Try again</Button></> : <HashLoader label="Opening your desk…" />}
+        {error ? <><p role="alert" className="text-sm text-red-300">{error}</p><Button variant="outline" onClick={load}>Try again</Button></> : <HashLoader label="Opening your desk…" />}
       </div>
     );
   }
   const { organizer, member } = me;
   const can = (what: Can) => member.can.includes(what);
   const status = STATUS[organizer.status];
+  const name = organizer.name || "New host";
   const nav = NAV.filter((n) => !n.needs || can(n.needs));
   const on = (href: string) => (href === "/" ? path === "/" || path.startsWith("/tournaments") : path === href);
   const signOut = () => { clearHostToken(); router.replace("/login"); };
   return (
     <Context.Provider value={{ me, setMe, reload: load, can }}>
-      <div className="lg:grid lg:min-h-dvh lg:grid-cols-[236px_minmax(0,1fr)]">
-        <aside className="no-print sticky top-0 hidden h-dvh flex-col bg-rail px-3 py-4 text-white lg:flex">
-          <Link href="/" className="flex items-center gap-2.5 rounded-lg px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-go">
-            <Image src="/hash_for_gamer_logo.png" alt="" width={36} height={36} className="rounded-lg" /><span className="narrow text-lg font-bold leading-tight">Hash Tournaments</span>
-          </Link>
-          <nav aria-label="Desk" className="mt-7 grid gap-1">
-            {nav.map(({ href, label, icon: Icon }) => (
-              <Link key={href} href={href} aria-current={on(href) ? "page" : undefined}
-                className={cn("flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-go", on(href) ? "bg-white text-foreground" : "text-white/85 hover:bg-white/10")}>
-                <Icon className="h-[18px] w-[18px]" />{label}
-              </Link>
-            ))}
-          </nav>
-          <div className="mt-auto space-y-3 rounded-lg bg-white/10 p-3 text-sm">
-            <div><p className="break-words font-semibold">{organizer.name || "New host"}</p><Badge variant={status.tone} className="mt-1">{status.label}</Badge></div>
-            <p className="break-words text-xs text-white/80">{member.name || member.email}</p>
-            <button type="button" onClick={signOut} className="flex items-center gap-2 text-sm font-semibold hover:underline"><LogOut className="h-4 w-4" />Sign out</button>
+      <div className="min-h-dvh">
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-black">Skip to content</a>
+        <header className="no-print sticky top-0 z-30 border-b border-white/10 bg-black/85 backdrop-blur-md">
+          <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-6 px-4 sm:px-6 lg:h-20 lg:px-8">
+            <Link href="/" aria-label="Hash Tournaments, all tournaments" className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><Brand /></Link>
+            {nav.length > 1 && <nav aria-label="Desk" className="hidden items-center gap-4 lg:flex xl:gap-6 2xl:gap-9">
+              {nav.map(({ href, label }) => (
+                <Link key={href} href={href} aria-current={on(href) ? "page" : undefined}
+                  className={cn("font-tech whitespace-nowrap border-b-2 py-2 lg:tracking-[0.05em] xl:tracking-[0.16em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary", on(href) ? "border-primary text-white" : "border-transparent text-white/70 hover:text-white")}>
+                  {label}
+                </Link>
+              ))}
+            </nav>}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button type="button" aria-label="Account" className="flex shrink-0 items-center gap-2 rounded-full border border-white/25 py-1.5 pl-1.5 pr-1.5 text-sm font-semibold hover:border-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:pr-4 lg:pr-1.5 xl:pr-4">
+                  <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white font-bold text-black">{name[0].toUpperCase()}</span>
+                  <span className="hidden max-w-[180px] truncate sm:block lg:hidden xl:block">{name}</span>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64">
+                <div className="space-y-1.5 px-2 py-2 text-sm">
+                  <p className="break-words font-semibold">{name}</p>
+                  <p className="break-words text-xs text-muted-foreground">{member.name || member.email}</p>
+                  <Badge variant={status.tone}>{status.label}</Badge>
+                </div>
+                <DropdownMenuItem onSelect={signOut}><LogOut />Sign out</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
-        </aside>
+        </header>
+        <main id="main" className="mx-auto max-w-[1600px] space-y-6 px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-16 lg:pt-10">
+          {organizer.status === "suspended" && (
+            <Note tone="danger" title="Hash has suspended this account">
+              {organizer.review_note || "Contact Hash support."} You can still see everything, cancel tournaments and mark prizes as paid.
+            </Note>
+          )}
+          {children}
+        </main>
 
-        <div className="min-h-dvh min-w-0 bg-card">
-          <header className="no-print sticky top-0 z-30 flex items-center gap-2.5 bg-rail px-4 py-2 text-white lg:hidden">
-            <Link href="/" aria-label="Tournaments"><Image src="/hash_for_gamer_logo.png" alt="" width={32} height={32} className="rounded-md" /></Link>
-            <span className="narrow min-w-0 truncate text-base font-bold">{organizer.name || "New host"}</span><Badge variant={status.tone}>{status.label}</Badge>
-            <button type="button" aria-label="Sign out" onClick={signOut} className="ml-auto grid h-10 w-10 place-items-center rounded-lg hover:bg-white/10"><LogOut className="h-[18px] w-[18px]" /></button>
-          </header>
-          <main className="space-y-5 px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
-            {organizer.status === "suspended" && (
-              <Note tone="danger" title="Hash has suspended this account">
-                {organizer.review_note || "Contact Hash support."} You can still see everything, cancel tournaments and mark prizes as paid.
-              </Note>
-            )}
-            {children}
-          </main>
-        </div>
-
-        {nav.length > 1 && <nav aria-label="Desk" className="no-print safe-bottom fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-card lg:hidden">
+        {nav.length > 1 && <nav aria-label="Desk" className="no-print safe-bottom fixed inset-x-0 bottom-0 z-30 flex border-t border-white/10 bg-black/95 backdrop-blur-md lg:hidden">
           {nav.map(({ href, short, label, icon: Icon }) => (
             <Link key={href} href={href} aria-label={label} aria-current={on(href) ? "page" : undefined}
-              className={cn("flex min-h-[58px] flex-1 flex-col items-center justify-center gap-0.5 border-t-[3px] text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary", on(href) ? "border-primary text-primary" : "border-transparent text-muted-foreground")}>
+              className={cn("flex min-h-[58px] flex-1 flex-col items-center justify-center gap-0.5 border-t-[3px] text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary", on(href) ? "border-primary text-white" : "border-transparent text-muted-foreground")}>
               <Icon className="h-5 w-5" />{short}
             </Link>
           ))}

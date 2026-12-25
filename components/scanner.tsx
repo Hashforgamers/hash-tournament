@@ -61,7 +61,7 @@ export function Scanner({ paused, onCode }: { paused: boolean; onCode: (value: s
   }, [turn]);
 
   return (
-    <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-rail sm:aspect-[4/3]">
+    <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-card sm:aspect-[4/3]">
       <video ref={video} muted playsInline aria-label="Camera" className="h-full w-full object-cover" />
       {error ? <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-white"><p role="alert">{error}</p><Button variant="go" onClick={() => { setError(""); setTurn((n) => n + 1); }}>Try the camera again</Button></div>
         : <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 aspect-square h-[62%] -translate-x-1/2 -translate-y-1/2 rounded-2xl border-4 border-go" />}

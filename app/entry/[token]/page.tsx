@@ -36,7 +36,7 @@ export default function EntryPage() {
   return (
     <PublicPage>
       <header>
-        <h1 className="narrow break-words text-3xl font-extrabold">{data.team}</h1>
+        <h1 className="font-display break-words text-3xl">{data.team}</h1>
         <p className="mt-1"><a className="font-semibold text-primary hover:underline" href={`${WEBSITE_URL}${cupPath(event.id)}`}>{event.title}</a>, {longTime(event.start_at)}</p>
         <p className="text-sm text-muted-foreground">Hosted by {event.host}, {event.venue_type === "venue" ? event.venue : "online"}. Keep this page private.</p>
       </header>
@@ -106,7 +106,7 @@ function Prize({ data, send }: { data: PublicEntry; send: Send }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   return (
     <section className={`${panel} space-y-3 border-2 border-go`}>
-      <h2 className="narrow text-2xl font-extrabold">{place(prize.rank)} place: you won {prizeText(prize)}</h2>
+      <h2 className="font-display text-2xl">{place(prize.rank)} place: you won {prizeText(prize)}</h2>
       {prize.confirmed_at ? <p>You confirmed that the prize arrived.</p>
         : prize.paid_at ? <>
           <p>{data.event.host} marked it as paid on {shortTime(prize.paid_at)}{prize.reference ? `, reference ${prize.reference}` : ""}.</p>

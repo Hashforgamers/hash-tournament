@@ -1,29 +1,29 @@
-@import "@fontsource-variable/anek-latin/standard.css";
+@import "@fontsource/anton/400.css";
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/orbitron/wght.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* One family, Anek Latin, in two widths: normal for reading, narrow (.narrow) for names, scores and titles.
-   Violet and green come from the Hash logo. Green is only used for "go": passes, the gate and finished steps. */
+/* The look of hashforgamers.com: black, Anton headlines, Orbitron for the menu, Inter for everything you read.
+   The pink to yellow gradient marks one thing per page: what to do next. Green only means "go". */
 @layer base {
   :root {
-    --background: 240 26% 96%;      /* #f2f2f8 floor */
-    --card: 0 0% 100%;              /* #ffffff sheet */
-    --foreground: 253 35% 14%;      /* #1c1730 ink */
-    --muted: 243 24% 93%;           /* #eaeaf2 */
-    --muted-foreground: 250 12% 37%;/* #57536a */
-    --border: 245 20% 85%;          /* #d5d3e1 */
-    --primary: 259 73% 46%;         /* #5620cb Hash violet */
-    --primary-foreground: 0 0% 100%;
-    --rail: 258 68% 20%;            /* #28104f deep violet */
-    --go: 96 60% 58%;               /* #90d453 Hash green */
-    --ring: 259 73% 46%;
-    --radius: 8px;
+    color-scheme: dark;
+    --background: 0 0% 0%;
+    --card: 240 13% 6%;             /* #0e0e12 */
+    --foreground: 0 0% 98%;
+    --muted: 240 8% 13%;
+    --muted-foreground: 240 5% 68%;
+    --border: 240 6% 20%;
+    --primary: 336 100% 62%;        /* #ff3d8b */
+    --go: 158 64% 52%;              /* #34d399 */
+    --ring: 336 100% 62%;
   }
   * { @apply border-border; }
-  html { -webkit-text-size-adjust: 100%; scroll-padding: 90px 0 110px; }
-  body { font-family: "Anek Latin Variable", system-ui, sans-serif; font-size: 16px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
-  h1, h2, h3 { font-stretch: 85%; text-wrap: balance; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding: 90px 0 110px; background: #000; }
+  body { font-family: "Inter Variable", system-ui, sans-serif; font-size: 16px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { text-wrap: balance; }
   input[type="checkbox"], input[type="radio"] { accent-color: hsl(var(--primary)); width: 18px; height: 18px; flex: none; }
   input[type="number"] { appearance: textfield; }
   ::-webkit-inner-spin-button { display: none; }
@@ -31,8 +31,15 @@
   button, a, select, summary, label { touch-action: manipulation; }
 }
 
+@layer components {
+  /* Anton has one weight and stands tall, so it is set tight and in capitals. */
+  .font-display { font-family: Anton, Impact, "Arial Narrow", sans-serif; font-weight: 400; text-transform: uppercase; line-height: 1.08; letter-spacing: 0.01em; }
+  .font-tech { font-family: "Orbitron Variable", "Arial Narrow", sans-serif; font-weight: 600; text-transform: uppercase; font-size: 11px; line-height: 16px; letter-spacing: 0.16em; }
+  .brand-gradient { background-image: linear-gradient(to right, #ff3d8b, #ff9a3d, #ffd23d); }
+  .brand-text { background-image: linear-gradient(to right, #ff3d8b, #ff9a3d, #ffd23d); background-clip: text; -webkit-background-clip: text; color: transparent; }
+}
+
 @layer utilities {
-  .narrow { font-stretch: 78%; }
   .no-bar { scrollbar-width: none; }
   .no-bar::-webkit-scrollbar { display: none; }
   .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
@@ -42,12 +49,14 @@
 @keyframes hfg-spin { to { transform: rotate(360deg); } }
 
 /* The player's pass: a lanyard card with a slot. */
-.pass-slot { width: 64px; height: 12px; border-radius: 6px; background: hsl(var(--background)); box-shadow: inset 0 1px 2px rgb(28 23 48 / 0.35); }
+.pass-slot { width: 64px; height: 12px; border-radius: 6px; background: rgb(255 255 255 / 0.22); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+/* Paper stays white. */
 @media print {
+  :root { color-scheme: light; --background: 0 0% 100%; --card: 0 0% 100%; --foreground: 0 0% 7%; --muted: 0 0% 95%; --muted-foreground: 0 0% 33%; --border: 0 0% 82%; }
   .no-print { display: none !important; }
-  body { background: #fff; }
+  html, body { background: #fff; }
 }

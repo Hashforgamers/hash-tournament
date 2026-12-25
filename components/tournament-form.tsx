@@ -205,7 +205,7 @@ export function OrganizerTournamentForm({ initial, status, hasEntries = false, d
       </Section>
 
       <div className="sticky bottom-[58px] z-20 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-card px-4 py-3 sm:-mx-6 sm:px-6 lg:bottom-0 lg:-mx-8 lg:px-8">
-        {error ? <p role="alert" className="mr-auto text-sm font-medium text-red-700">{error}</p>
+        {error ? <p role="alert" className="mr-auto text-sm font-medium text-red-300">{error}</p>
           : fee > 0 && <p className="mr-auto text-sm">Platform fee for this size: <strong>{rupees(fee)}</strong>. You pay it after you save the draft. {can("fees") && <Link href="/billing" target="_blank" className="font-semibold text-primary hover:underline">All fees</Link>}</p>}
         <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>
         {status === "live" ? <Button type="submit" disabled={!!saving}>{saving ? "Saving…" : "Save"}</Button> : <>

@@ -33,7 +33,7 @@ export default function BillingPage() {
           )}
         </Section>
         <Section title="What you paid">
-          {error ? <p role="alert" className="mt-2 text-sm text-red-700">{error}</p> : !rows ? <HashLoader label="Loading…" /> : !rows.length ? <p className="text-sm text-muted-foreground">Nothing yet.</p> : (
+          {error ? <p role="alert" className="mt-2 text-sm text-red-300">{error}</p> : !rows ? <HashLoader label="Loading…" /> : !rows.length ? <p className="text-sm text-muted-foreground">Nothing yet.</p> : (
             <ul className="-mt-3 divide-y divide-border">
               {rows.map((r) => (
                 <li key={r.id} className="flex items-start justify-between gap-4 py-3 text-sm">

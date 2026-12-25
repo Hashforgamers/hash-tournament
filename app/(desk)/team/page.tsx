@@ -54,7 +54,7 @@ export default function TeamPage() {
   };
 
   if (!can("view")) return <Empty>Your role only opens the gate.</Empty>;
-  if (!team) return <div className="py-16 text-center">{errors.form ? <p role="alert" className="text-sm text-red-700">{errors.form}</p> : <HashLoader label="Loading team…" />}</div>;
+  if (!team) return <div className="py-16 text-center">{errors.form ? <p role="alert" className="text-sm text-red-300">{errors.form}</p> : <HashLoader label="Loading team…" />}</div>;
   return (
     <>
       <PageHeader title="Team and roles" description="Everyone signs in with their own email on their own phone, tablet or laptop. You see who did what." />

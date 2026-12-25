@@ -84,7 +84,7 @@ export function TeamsPanel({ detail, run, busy, base }: PanelProps) {
         </div>
       )}
       {ready.length > 1 && manager && open && !drawn && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-400/30 bg-amber-500/10 px-4 py-2.5 text-sm">
           <span>{ready.length} teams are waiting for you.</span>
           <Button type="button" size="sm" variant="outline" disabled={!!busy} onClick={async () => { if (await confirmDialog(`Accept ${ready.length} teams?`)) void decide(ready, true, `${ready.length} teams accepted`); }}>Accept {ready.length} teams</Button>
         </div>
@@ -98,7 +98,7 @@ export function TeamsPanel({ detail, run, busy, base }: PanelProps) {
               <li key={r.id} className={cn(rowPad, "flex flex-wrap items-center gap-x-6 gap-y-2 py-3 hover:bg-muted/40")}>
                 <div className="min-w-0 flex-1 basis-60 xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)] xl:items-center xl:gap-x-8">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="narrow break-words text-lg font-bold">{name}</span>
+                    <span className="break-words text-lg font-semibold">{name}</span>
                     {pending && <Badge variant="warning">Waiting</Badge>}
                     {r.source === "walk_in" && <Badge variant="neutral">Added by hand</Badge>}
                     {fee && !paid && <Badge variant="warning">{r.payment_status === "refunded" ? "Refunded" : r.payment_sent_at && r.payment_status === "pending" ? "Check the payment" : "Not paid"}</Badge>}
@@ -198,7 +198,7 @@ function AddTeams({ base, left, onClose }: { base: string; left: number; onClose
             <textarea id="add-teams" autoFocus rows={8} className={area} placeholder={"Team Alpha, 98XXXXXX10\nTeam Bravo"} value={text} onChange={(e) => setText(e.target.value)} />
             <p className="mt-1 text-xs text-muted-foreground">{free} {free === 1 ? "place" : "places"} left. You can paste two columns from a sheet.</p>
           </div>
-          {failed.length > 0 && <div role="alert" className="space-y-0.5 text-xs text-red-700">{failed.map((line) => <p key={line}>{line}</p>)}</div>}
+          {failed.length > 0 && <div role="alert" className="space-y-0.5 text-xs text-red-300">{failed.map((line) => <p key={line}>{line}</p>)}</div>}
           <DialogFooter>
             <Button type="button" variant="outline" disabled={!!progress} onClick={onClose}>Close</Button>
             <Button type="submit" disabled={!teams.length || !!progress || teams.length > free}>{progress || (teams.length > free ? `Only ${free} left` : `Add ${teams.length || ""} ${teams.length === 1 ? "team" : "teams"}`)}</Button>

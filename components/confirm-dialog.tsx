@@ -49,7 +49,7 @@ export function ConfirmDialogHost() {
           <AlertDialogCancel onClick={() => close(false)}>Cancel</AlertDialogCancel>
           <AlertDialogAction
             onClick={() => close(true)}
-            className={destructive ? "bg-red-700 text-white hover:bg-red-800" : undefined}
+            className={destructive ? "bg-red-600 text-white hover:bg-red-500" : undefined}
           >
             {destructive ? "Delete" : "Confirm"}
           </AlertDialogAction>

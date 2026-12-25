@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   icons: { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
   robots: { index: false, follow: false }, // a private workspace; the public pages are on the website
 };
-export const viewport: Viewport = { themeColor: "#28104f" };
+export const viewport: Viewport = { themeColor: "#000000" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

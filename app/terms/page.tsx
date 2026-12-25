@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Brand } from "@/components/brand";
 import Link from "next/link";
 
 export const metadata: Metadata = { title: "Terms for hosts and colleges", robots: { index: true, follow: true } };
@@ -80,7 +80,7 @@ const COLLEGE: [string, string[]][] = [
 function Part({ id, title, rows }: { id: string; title: string; rows: [string, string[]][] }) {
   return (
     <section id={id} className="scroll-mt-6">
-      <h2 className="narrow text-3xl font-bold">{title}</h2>
+      <h2 className="font-display text-3xl">{title}</h2>
       <ol className="mt-5 space-y-6">
         {rows.map(([heading, texts], i) => (
           <li key={heading} className="grid grid-cols-[34px_minmax(0,1fr)]"><span className="text-lg font-bold text-primary">{i + 1}</span><div><h3 className="text-lg font-bold">{heading}</h3>{texts.map((text) => <p key={text} className="mt-2 leading-relaxed">{text}</p>)}</div></li>
@@ -93,10 +93,10 @@ function Part({ id, title, rows }: { id: string; title: string; rows: [string, s
 export default function Terms() {
   return (
     <div>
-      <header className="no-print bg-rail px-4 py-3 text-white"><Link href="/login" className="mx-auto flex max-w-3xl items-center gap-2.5"><Image src="/hash_for_gamer_logo.png" alt="" width={34} height={34} className="rounded-md" /><span className="narrow text-lg font-bold">Hash Tournaments</span></Link></header>
+      <header className="no-print border-b border-white/10 px-4 py-3"><Link href="/login" className="mx-auto block max-w-3xl"><Brand /></Link></header>
       <main className="mx-auto max-w-3xl space-y-12 px-4 py-8 pb-20">
         <div>
-          <h1 className="narrow text-4xl font-extrabold">Terms for tournament hosts</h1>
+          <h1 className="font-display text-4xl">Terms for tournament hosts</h1>
           <p className="mt-2 text-muted-foreground">Version of {VERSION}. In short: Hash provides the software. The host runs the tournament, and handles all money with players, winners and sponsors.</p>
           <nav aria-label="On this page" className="no-print mt-4 flex gap-5 font-semibold text-primary"><a href="#host" className="hover:underline">All hosts</a><a href="#college" className="hover:underline">Colleges</a></nav>
         </div>

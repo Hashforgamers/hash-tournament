@@ -3,15 +3,15 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 /** A status, square like a stamp. Buttons are rounder, so nobody tries to press it. */
-const badgeVariants = cva("inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-sm px-1.5 py-px text-xs font-semibold", {
+const badgeVariants = cva("inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-sm px-1.5 py-px font-sans text-xs font-semibold normal-case tracking-normal", {
   variants: {
     variant: {
       neutral: "bg-muted text-muted-foreground",
       info: "bg-primary/10 text-primary",
-      success: "bg-green-100 text-green-800",
-      warning: "bg-amber-100 text-amber-900",
-      danger: "bg-red-100 text-red-800",
-      premium: "bg-foreground text-white",
+      success: "bg-emerald-500/15 text-emerald-300",
+      warning: "bg-amber-500/15 text-amber-200",
+      danger: "bg-red-500/15 text-red-300",
+      premium: "bg-white/15 text-white",
     },
   },
   defaultVariants: { variant: "neutral" },

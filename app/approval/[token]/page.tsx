@@ -43,7 +43,7 @@ export default function ApprovalPage() {
   return (
     <PublicPage>
       <header>
-        <h1 className="narrow break-words text-3xl font-extrabold">Does {college} approve these tournaments?</h1>
+        <h1 className="font-display break-words text-3xl">Does {college} approve these tournaments?</h1>
         <p className="mt-2">{data.person || "A student"} wants to host esports tournaments on Hash in the name of {college}{data.city ? `, ${data.city}` : ""}, and named you, {data.name} ({data.role}), as the person who can approve it.</p>
         {data.about && <blockquote className="mt-3 break-words border-l-[3px] border-border pl-3 text-sm text-muted-foreground">{data.about}</blockquote>}
       </header>

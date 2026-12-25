@@ -40,7 +40,7 @@ export function SponsorsPanel({ detail, run, busy, base }: PanelProps) {
               <div className="flex items-start gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {s.logo_url && <img src={s.logo_url} alt="" className="h-12 w-16 shrink-0 object-contain" />}
-                <div className="min-w-0 flex-1"><h3 className="narrow break-words text-lg font-bold">{s.name}</h3><p className="break-words text-sm text-muted-foreground">{[s.contact_name, s.phone, s.email].filter(Boolean).join(", ") || "No contact yet"}</p></div>
+                <div className="min-w-0 flex-1"><h3 className="break-words text-lg font-semibold">{s.name}</h3><p className="break-words text-sm text-muted-foreground">{[s.contact_name, s.phone, s.email].filter(Boolean).join(", ") || "No contact yet"}</p></div>
                 {edit && <span className="flex"><Button size="icon-sm" variant="ghost" aria-label={`Edit ${s.name}`} onClick={() => setEditing(s)}><Pencil /></Button>
                   <Button size="icon-sm" variant="ghost" aria-label={`Remove ${s.name}`} disabled={!!busy} onClick={async () => { if (await confirmDialog(`Remove ${s.name}?`)) void run("sp-rm", () => hostApi(at(s), "DELETE"), "Sponsor removed"); }}><X /></Button></span>}
               </div>

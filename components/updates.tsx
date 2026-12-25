@@ -6,6 +6,7 @@ import { confirmDialog } from "@/components/confirm-dialog";
 import { useHost } from "@/components/shell";
 import type { PanelProps } from "@/components/teams";
 import { Section, area, shortTime } from "@/components/ui";
+import { PosterPanel } from "@/components/poster";
 import { ShareTab } from "@/components/share";
 import { Button } from "@/components/ui/button";
 import type { EventItem } from "@/lib/types";
@@ -24,7 +25,8 @@ export function UpdatesPanel({ detail, run, busy, base }: PanelProps) {
   };
   return (
     <div className="-mt-5">
-      <Section title="Share" hint="The link, QR and poster for players."><ShareTab event={event as unknown as EventItem} host={me.organizer.name} /></Section>
+      <Section title="Share" hint="The link and QR for players."><ShareTab event={event as unknown as EventItem} host={me.organizer.name} /></Section>
+      {event.status !== "draft" && <Section title="Poster" hint="Print it or post it. Your logo and your sponsors are on it."><PosterPanel detail={detail} run={run} busy={busy} base={base} /></Section>}
       {event.status !== "draft" && (
         <Section title="Messages to teams" hint="They also show on the public page.">
           {can("run") && event.status !== "canceled" && (

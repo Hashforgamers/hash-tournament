@@ -8,11 +8,11 @@ export const metadata: Metadata = {
   icons: { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
   robots: { index: false, follow: false }, // a private workspace; the public pages are on the website
 };
-export const viewport: Viewport = { themeColor: "#0b0d12" };
+export const viewport: Viewport = { themeColor: "#28104f" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en">
       <body className="bg-background text-foreground"><Providers>{children}</Providers></body>
     </html>
   );

@@ -1,21 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Plus, X } from "lucide-react";
-import { Sponsors } from "@/components/sponsors";
 import { ImagePick } from "@/components/image-pick";
 import { Field, Pill, area, caption, input, panel, place, problem } from "@/components/ui";
 import { Button } from "@/components/ui/button";
 import { FieldError, invalidProps } from "@/components/ui/field-error";
-import { errorField, uploadHostImage, type HostStatus } from "@/lib/api";
-import { HOST_FIELD_OF, POINT_PRESETS, ROOM_SIZE, defaultPoints, hostErrors, hostPayload, type HostErrors, type HostForm } from "@/lib/setup";
-import { FORMAT_LABEL, GAMES, cleanPrizes, localDateTime, suggestedSchedule, type Format } from "@/lib/tournament-setup";
+import { useHost } from "@/components/shell";
+import { errorField } from "@/lib/api";
+import { HOST_FIELD_OF, POINT_PRESETS, ROOM_SIZE, defaultPoints, hostErrors, hostPayload, platformFee, type HostErrors, type HostForm } from "@/lib/setup";
+import { FORMAT_LABEL, GAMES, cleanPrizes, localDateTime, rupees, suggestedSchedule, type Format } from "@/lib/tournament-setup";
 import { cn } from "@/lib/utils";
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <section className={`${panel} space-y-4`}>
-      <div><h2 className="text-[13px] font-semibold">{title}</h2>{hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}</div>
+      <div><h2 className="text-lg font-bold">{title}</h2>{hint && <p className="mt-0.5 text-sm text-muted-foreground">{hint}</p>}</div>
       {children}
     </section>
   );
@@ -25,18 +26,19 @@ const TEAM_SIZES = [["1", "Solo"], ["2", "Duo"], ["4", "Squad of 4"], ["5", "Tea
 const CHECK_IN = [["", "No check-in"], ["30", "From 30 minutes before"], ["60", "From 1 hour before"], ["120", "From 2 hours before"]];
 
 /** `hasEntries` and `drawn` lock what the API no longer lets change. */
-export function OrganizerTournamentForm({ initial, status, hostStatus, hasEntries = false, drawn = false, onSave, onCancel }: {
-  initial: HostForm; status: "new" | "draft" | "live"; hostStatus: HostStatus; hasEntries?: boolean; drawn?: boolean;
+export function OrganizerTournamentForm({ initial, status, hasEntries = false, drawn = false, onSave, onCancel }: {
+  initial: HostForm; status: "new" | "draft" | "live"; hasEntries?: boolean; drawn?: boolean;
   /** Saves; throws what the API threw. */
   onSave: (payload: Record<string, unknown>) => Promise<void>; onCancel: () => void;
 }) {
+  const { me: { organizer, rules }, can } = useHost();
   const [form, setForm] = useState(initial);
   const [checked, setChecked] = useState<"draft" | "published" | null>(null);
   const [server, setServer] = useState<HostErrors>({});
   const [error, setError] = useState("");
   const [saving, setSaving] = useState<string | null>(null);
   const publishing = checked === "published" || status === "live";
-  const errors: HostErrors = { ...(checked ? hostErrors(form, new Date(), status === "new", publishing) : {}), ...server };
+  const errors: HostErrors = { ...(checked ? hostErrors(form, new Date(), status === "new", publishing, rules.esports) : {}), ...server };
 
   const patch = (values: Partial<HostForm>) => {
     setForm((f) => ({ ...f, ...values }));
@@ -69,7 +71,7 @@ export function OrganizerTournamentForm({ initial, status, hostStatus, hasEntrie
   const save = async (target: "draft" | "published" | "live") => {
     if (saving) return;
     const publish = target !== "draft";
-    const found = hostErrors(form, new Date(), status === "new", publish);
+    const found = hostErrors(form, new Date(), status === "new", publish, rules.esports);
     setChecked(publish ? "published" : "draft");
     const focus = () => setTimeout(() => (document.querySelector<HTMLElement>('[aria-invalid="true"]') || document.querySelector<HTMLElement>('[role="alert"]'))?.scrollIntoView({ block: "center" }), 50);
     if (Object.keys(found).length) { setError("Check the fields marked in red."); focus(); return; }
@@ -90,8 +92,13 @@ export function OrganizerTournamentForm({ initial, status, hostStatus, hasEntrie
   const points = form.format === "points_table";
   const roomSize = ROOM_SIZE[form.game];
   const hasPrizes = cleanPrizes(form).length > 0;
+  const registered = rules.esports.includes(form.game);
+  // A fee is only offered to a college whose account Hash has set up. An old one stays visible, so it can be taken out.
+  const mayCharge = organizer.can_charge || initial.charge;
+  const fee = organizer.fee_free || status === "live" ? 0 : platformFee(rules, Number(form.teams) || 0, form.charge);
+  const mayPublish = organizer.status === "verified";
   return (
-    <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void save(status === "live" ? "live" : hostStatus === "verified" ? "published" : "draft"); }}>
+    <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void save(status === "live" ? "live" : mayPublish && !fee ? "published" : "draft"); }}>
       <Section title="Game and format">
         <div className="flex flex-wrap gap-2">
           {GAMES.map((g) => <Pill key={g.slug} on={form.game === g.slug} onClick={() => pickGame(g.slug)}>{g.label}</Pill>)}
@@ -173,25 +180,21 @@ export function OrganizerTournamentForm({ initial, status, hostStatus, hasEntrie
         )}
         <div>
           <span className={caption}>Entry</span>
-          <div className="flex flex-wrap items-center gap-2">
-            <Pill on={!form.charge} disabled={hasEntries} onClick={() => patch({ charge: false })}>Free</Pill>
-            <Pill on={form.charge} disabled={hasEntries || (hasPrizes && !form.charge)} onClick={() => patch({ charge: true })}>Entry fee</Pill>
-            {form.charge && <span className="flex items-center gap-2 text-[13px] text-muted-foreground">₹<input aria-label="Fee for each team" inputMode="decimal" disabled={hasEntries} className={cn(input, "w-24")} value={form.fee} onChange={(e) => patch({ fee: e.target.value })} {...invalidProps(errors.fee, "t-fee-error")} />a team</span>}
-          </div>
-          <FieldError id="t-fee-error" message={errors.fee} className="mt-1" />
-          <p className="mt-1.5 text-xs text-muted-foreground">
-            {hasPrizes ? "With prizes, entry must be free. India's online gaming law treats prizes with a paid entry as an online money game."
-              : "A fee may only cover your costs, such as the venue or servers. A tournament with a fee cannot have prizes."}
-          </p>
+          {mayCharge ? <>
+            <div className="flex flex-wrap items-center gap-2">
+              <Pill on={!form.charge} disabled={hasEntries} onClick={() => patch({ charge: false })}>Free</Pill>
+              <Pill on={form.charge} disabled={hasEntries || (hasPrizes && !form.charge && !registered)} onClick={() => patch({ charge: true })}>Entry fee</Pill>
+              {form.charge && <span className="flex items-center gap-2 text-sm">₹<input aria-label="Fee for each team" inputMode="decimal" disabled={hasEntries} className={cn(input, "w-24")} value={form.fee} onChange={(e) => patch({ fee: e.target.value })} {...invalidProps(errors.fee, "t-fee-error")} />a team</span>}
+            </div>
+            <FieldError id="t-fee-error" message={errors.fee} className="mt-1" />
+            <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
+              {registered ? "This game is registered as an e-sport, so a fee and prizes can go together."
+                : hasPrizes ? "With prizes, entry must be free. India's online gaming law treats prizes with a paid entry as an online money game."
+                : "A tournament with a fee cannot have prizes. Teams pay your college account directly, and you mark each one as paid."}
+            </p>
+          </> : <p className="max-w-2xl text-sm">Entry is free for players. {organizer.kind === "college" ? "You can charge after your college gave its payment account and Hash has set it up." : "Only a verified college can charge for entry."}</p>}
         </div>
-        {form.charge && (
-          <div className="flex flex-wrap items-start gap-4">
-            <ImagePick kind="qr" label="Your UPI QR" value={form.qr} onChange={(url) => patch({ qr: url })} className="h-32 w-32" />
-            <p className="max-w-sm text-xs text-muted-foreground">Teams that entered see this QR and pay you directly. You mark each team as paid.</p>
-            <FieldError message={errors.qr} />
-          </div>
-        )}
-        <label className="flex items-start gap-2 text-[13px]">
+        <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" className="mt-1" checked={form.approval} onChange={(e) => patch({ approval: e.target.checked })} />
           <span>I accept each team myself<span className="block text-xs text-muted-foreground">Off: a team is in as soon as it enters{form.charge ? " and you mark its fee as paid" : ""}.</span></span>
         </label>
@@ -205,21 +208,15 @@ export function OrganizerTournamentForm({ initial, status, hostStatus, hasEntrie
           {text("discord", "Discord for teams (optional)", { maxLength: 500, placeholder: "discord.gg/yourserver" })}
         </div>
         <div><span className={caption}>Banner (optional)</span><ImagePick kind="banner" label="Choose a wide picture" value={form.banner} onChange={(banner, bannerId) => patch({ banner, bannerId })} className="h-36 w-72" /><FieldError message={errors.banner} /></div>
-        <div>
-          <span className={caption}>Sponsors (optional). Betting, crypto, alcohol and tobacco brands are not allowed.</span>
-          <Sponsors rows={form.sponsors} upload={(logo) => uploadHostImage(logo, "logo")} onBlur={() => undefined} invalid={invalidProps(errors.sponsors, "t-sponsors-error")}
-            onChange={(update) => { setForm((f) => ({ ...f, sponsors: update(f.sponsors) })); setServer({}); }} />
-          <FieldError id="t-sponsors-error" message={errors.sponsors} className="mt-1" />
-        </div>
       </Section>
 
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        {error && <p role="alert" className="mr-auto text-xs font-medium text-red-400">{error}</p>}
-        {!error && status !== "live" && hostStatus !== "verified" && <p className="mr-auto text-xs text-muted-foreground">You can publish it when Hash has verified you.</p>}
+      <div className="sticky bottom-[58px] z-20 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-background px-4 py-3 sm:-mx-6 sm:px-6 lg:bottom-0 lg:mx-0 lg:px-0">
+        {error ? <p role="alert" className="mr-auto text-sm font-medium text-red-700">{error}</p>
+          : fee > 0 && <p className="mr-auto text-sm">Platform fee for this size: <strong>{rupees(fee)}</strong>. You pay it after you save the draft. {can("fees") && <Link href="/billing" target="_blank" className="font-semibold text-primary hover:underline">All fees</Link>}</p>}
         <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>
         {status === "live" ? <Button type="submit" disabled={!!saving}>{saving ? "Saving…" : "Save"}</Button> : <>
-          <Button type="button" variant={hostStatus === "verified" ? "outline" : "default"} disabled={!!saving} onClick={() => save("draft")}>{saving === "draft" ? "Saving…" : "Save draft"}</Button>
-          {hostStatus === "verified" && <Button type="submit" disabled={!!saving}>{saving === "published" ? "Publishing…" : "Publish and open entries"}</Button>}
+          <Button type="button" variant={mayPublish && !fee ? "outline" : "default"} disabled={!!saving} onClick={() => save("draft")}>{saving === "draft" ? "Saving…" : "Save draft"}</Button>
+          {mayPublish && !fee && <Button type="submit" disabled={!!saving}>{saving === "published" ? "Publishing…" : "Publish and open entries"}</Button>}
         </>}
       </div>
     </form>

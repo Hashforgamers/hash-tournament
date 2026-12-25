@@ -32,7 +32,7 @@ export function GroupsPanel({ detail, run, busy, base }: PanelProps) {
   if (event.status === "draft") return <Empty>Publish the tournament first.</Empty>;
   if (!stages.length) {
     if (event.status === "canceled") return <Empty>This tournament was canceled.</Empty>;
-    if (!can("manager")) return <Empty>A manager draws the groups when entries are complete.</Empty>;
+    if (!can("run")) return <Empty>A manager draws the groups when entries are complete.</Empty>;
     const confirmed = registrations.filter((r) => r.status === "confirmed");
     return <FirstDraw event={event} confirmed={confirmed.length} here={confirmed.filter((r) => r.checked_in_at).length} waiting={registrations.filter((r) => r.status === "pending").length} busy={busy}
       onDraw={(values) => run("draw", () => hostApi(`${base}/stages`, "POST", values), "The groups are drawn")} />;
@@ -51,8 +51,8 @@ export function GroupsPanel({ detail, run, busy, base }: PanelProps) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         {stages.length > 1 && stages.map((s) => <Pill key={s.id} on={s.id === stage.id} onClick={() => { setStageId(s.id); setGroupNumber(1); }}>{s.name}</Pill>)}
-        {stages.length === 1 && <h3 className="text-sm font-semibold">{stage.name}</h3>}
-        {can("manager") && !over && isLast && (
+        {stages.length === 1 && <h3 className="text-lg font-bold">{stage.name}</h3>}
+        {can("run") && !over && isLast && (
           <span className="ml-auto flex flex-wrap gap-2">
             <Button type="button" size="sm" variant="ghost" disabled={!!busy} onClick={async () => {
               if (await confirmDialog(hasResults ? `Delete ${stage.name}? All its results are lost.` : `Delete ${stage.name}? You can then draw it again.`)) void run("clear", () => hostApi(`${base}/stages/${stage.id}${hasResults ? "?force=1" : ""}`, "DELETE"), `${stage.name} deleted`);
@@ -66,46 +66,46 @@ export function GroupsPanel({ detail, run, busy, base }: PanelProps) {
         <div role="group" aria-label="Group" className="flex flex-wrap gap-1.5">
           {stage.groups.map((g) => {
             const left = g.lobbies.filter((l) => !l.results_at).length;
-            return <Pill key={g.group_number} on={g.group_number === group.group_number} onClick={() => setGroupNumber(g.group_number)}>{g.name}{left > 0 && <span className="ml-1.5 text-xs text-muted-foreground">{left} to play</span>}</Pill>;
+            return <Pill key={g.group_number} on={g.group_number === group.group_number} onClick={() => setGroupNumber(g.group_number)}>{g.name}{left > 0 && <span className="ml-1.5 text-xs opacity-80">{left} to play</span>}</Pill>;
           })}
         </div>
       )}
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <section aria-label="Matches" className="space-y-2">
-          {!group.lobbies.length ? <Empty>No matches yet.{can("manager") && !over ? " Use Add matches to set maps and times for every group." : ""}</Empty> : group.lobbies.map((l) => (
-            <div key={l.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card/40 px-3 py-2">
+          {!group.lobbies.length ? <Empty>No matches yet.{can("run") && !over ? " Use Add matches to set maps and times for every group." : ""}</Empty> : group.lobbies.map((l) => (
+            <div key={l.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2">
               <span>
-                <span className="flex items-center gap-2 text-[13px] font-semibold">Match {l.match_number}{l.map_name ? `, ${l.map_name}` : ""}{l.results_at && <Badge variant="success">Done</Badge>}</span>
-                <span className="text-xs text-muted-foreground">{l.scheduled_at ? shortTime(l.scheduled_at) : "No time yet"}{!l.results_at && l.room_released_at ? " · room sent" : ""}</span>
+                <span className="flex items-center gap-2 text-sm font-semibold">Match {l.match_number}{l.map_name ? `, ${l.map_name}` : ""}{l.results_at && <Badge variant="success">Done</Badge>}</span>
+                <span className="text-xs text-muted-foreground">{l.scheduled_at ? shortTime(l.scheduled_at) : "No time yet"}{!l.results_at && l.room_released_at ? ", room sent" : ""}</span>
               </span>
-              {!over && isLast && (
+              {can("results") && !over && isLast && (
                 <span className="flex gap-1.5">
                   {!l.results_at && <Button type="button" size="sm" variant="outline" onClick={() => setRoom({ ...l, path: `${base}/lobbies/${l.id}`, title: title(l), ready: true })}><KeyRound />Room</Button>}
                   <Button type="button" size="sm" variant={l.results_at ? "ghost" : "default"} onClick={() => setScoring({ lobby: l, group })}>{l.results_at ? <><Pencil />Correct</> : "Enter result"}</Button>
-                  {!l.results_at && can("manager") && <Button type="button" size="icon-sm" variant="ghost" aria-label={`Delete match ${l.match_number}`} disabled={!!busy}
+                  {!l.results_at && can("run") && <Button type="button" size="icon-sm" variant="ghost" aria-label={`Delete match ${l.match_number}`} disabled={!!busy}
                     onClick={async () => { if (await confirmDialog(`Delete ${title(l)}?`)) void run("rm", () => hostApi(`${base}/lobbies/${l.id}`, "DELETE"), "Match deleted"); }}><Trash2 /></Button>}
                 </span>
               )}
             </div>
           ))}
         </section>
-        <section aria-label={`Table of ${group.name}`} className="overflow-x-auto rounded-lg border border-border">
-          <table className="w-full min-w-[430px] text-[13px]">
-            <thead className="bg-muted/20 text-xs text-muted-foreground"><tr><th className="px-2 py-1.5 text-left font-medium">#</th><th className="px-2 py-1.5 text-left font-medium">Team</th><th className={`${cell} font-medium`}>Played</th><th className={`${cell} font-medium`}>Wins</th><th className={`${cell} font-medium`}>Place</th><th className={`${cell} font-medium`}>Kills</th><th className={`${cell} font-medium`}>Total</th></tr></thead>
+        <section aria-label={`Table of ${group.name}`} className="overflow-x-auto rounded-xl border border-border bg-card">
+          <table className="w-full text-sm sm:min-w-[430px]">
+            <thead className="bg-muted/50 text-xs text-muted-foreground"><tr><th className="px-2 py-1.5 text-left font-medium">#</th><th className="px-2 py-1.5 text-left font-medium">Team</th><th className={`${cell} hidden font-medium sm:table-cell`}>Played</th><th className={`${cell} font-medium`}>Wins</th><th className={`${cell} hidden font-medium sm:table-cell`}>Place</th><th className={`${cell} font-medium`}>Kills</th><th className={`${cell} font-medium`}>Total</th></tr></thead>
             <tbody className="divide-y divide-border">
               {group.standings.map((r) => (
                 <tr key={r.registration_id}>
                   <td className="px-2 py-1.5 tabular-nums text-muted-foreground">{r.played ? r.rank : "–"}</td>
                   <td className="px-2 py-1.5 font-medium"><span className="flex items-center gap-2">{r.team_name}
-                    {!hasResults && stage.group_count > 1 && can("manager") && !over && isLast ? (
-                      <select aria-label={`Group of ${r.team_name}`} className="h-6 rounded border border-border bg-card px-1 text-[11px] text-muted-foreground" disabled={!!busy} value={group.group_number}
+                    {!hasResults && stage.group_count > 1 && can("run") && !over && isLast ? (
+                      <select aria-label={`Group of ${r.team_name}`} className="h-8 rounded border border-border bg-card px-1 text-xs text-muted-foreground" disabled={!!busy} value={group.group_number}
                         onChange={(e) => run("move", () => hostApi(`${base}/stages/${stage.id}/teams/${r.registration_id}`, "PATCH", { group_number: Number(e.target.value) }), `${r.team_name} moved`)}>
                         {stage.groups.map((g) => <option key={g.group_number} value={g.group_number}>{g.name}</option>)}
                       </select>
-                    ) : <span className="text-[11px] font-normal text-muted-foreground">slot {r.slot_number}</span>}</span></td>
-                  <td className={cell}>{r.played}</td><td className={cell}>{r.wins}</td><td className={cell}>{r.placement_points}</td>
-                  <td className={cell}>{r.kills}</td><td className={`${cell} font-semibold`}>{r.points}{r.penalty > 0 && <span className="ml-1 text-[11px] font-normal text-red-300" title="Penalty">−{r.penalty}</span>}</td>
+                    ) : <span className="text-xs font-normal text-muted-foreground">slot {r.slot_number}</span>}</span></td>
+                  <td className={`${cell} hidden sm:table-cell`}>{r.played}</td><td className={cell}>{r.wins}</td><td className={`${cell} hidden sm:table-cell`}>{r.placement_points}</td>
+                  <td className={cell}>{r.kills}</td><td className={`${cell} font-semibold`}>{r.points}{r.penalty > 0 && <span className="ml-1 text-xs font-normal text-red-700" title="Penalty">−{r.penalty}</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -130,13 +130,13 @@ function FirstDraw({ event, confirmed, here, waiting, busy, onDraw }: { event: H
   const n = Number(groups);
   const valid = Number.isInteger(n) && n >= 1 && count >= Math.max(2, n);
   return (
-    <div className="mx-auto max-w-lg space-y-4 rounded-xl border border-border bg-muted/10 p-5">
-      <div><h3 className="text-base font-semibold">Draw the groups</h3><p className="mt-1 text-[13px] text-muted-foreground">Do this when entries are complete. After that you cannot add or take out teams, unless you delete the groups.</p></div>
-      <label className="flex items-start gap-2 text-[13px]"><input type="checkbox" className="mt-1" checked={onlyHere} onChange={(e) => setOnlyHere(e.target.checked)} /><span>Only teams that checked in <span className="text-muted-foreground">({here} of {confirmed})</span></span></label>
-      <label className="flex items-start gap-2 text-[13px]"><input type="checkbox" className="mt-1" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} /><span>Random draw <span className="text-muted-foreground">(off: in the order they entered)</span></span></label>
+    <div className="max-w-xl space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5">
+      <div><h3 className="text-lg font-bold">Draw the groups</h3><p className="mt-1 text-sm text-muted-foreground">Do this when entries are complete. After that you cannot add or take out teams, unless you delete the groups.</p></div>
+      <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={onlyHere} onChange={(e) => setOnlyHere(e.target.checked)} /><span>Only teams that checked in <span className="text-muted-foreground">({here} of {confirmed})</span></span></label>
+      <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} /><span>Random draw <span className="text-muted-foreground">(off: in the order they entered)</span></span></label>
       <Field id="g-count" label="Number of groups" hint={valid ? `${count} teams, ${n === 1 ? "all in one room" : `about ${Math.ceil(count / n)} in each group`}` : undefined}>
         {(p) => <input {...p} type="number" min={1} max={64} className={cn(input, "max-w-[120px]")} value={groups} onChange={(e) => setTyped(e.target.value)} />}</Field>
-      {waiting > 0 && <p className="text-xs text-amber-200">{waiting} {waiting === 1 ? "team is" : "teams are"} still waiting and will be left out. Accept them under Teams first.</p>}
+      {waiting > 0 && <p className="text-xs text-amber-900">{waiting} {waiting === 1 ? "team is" : "teams are"} still waiting and will be left out. Accept them under Teams first.</p>}
       <Button type="button" disabled={!!busy || !valid} onClick={() => onDraw({ name: n === 1 ? "Main stage" : "Groups", group_count: n, shuffle, require_check_in: onlyHere })}>{count < 2 ? "At least 2 teams are needed" : `Draw ${count} teams`}</Button>
     </div>
   );
@@ -204,16 +204,16 @@ function ResultDialog({ event, group, lobby, path, title, onClose, onSaved }: { 
         <form className="flex min-h-0 flex-1 flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (!saving) void save(); }}>
           <p className="text-xs text-muted-foreground">Leave the placement empty for a team that did not play. Press Tab to go to the next box.</p>
           <div className="min-h-0 flex-1 overflow-y-auto rounded-lg border border-border">
-            <table className="w-full text-[13px]">
-              <thead className="sticky top-0 bg-card text-xs text-muted-foreground"><tr><th className="px-3 py-2 text-left font-medium">Team</th><th className="px-1 font-medium">Place</th><th className="px-1 font-medium">Kills</th><th className="px-1 font-medium">Penalty</th><th className="px-3 text-right font-medium">Points</th></tr></thead>
+            <table className="w-full text-sm">
+              <thead className="sticky top-0 bg-card text-xs text-muted-foreground"><tr><th className="px-3 py-2 text-left font-medium">Team</th><th className="px-1 font-medium">Place</th><th className="px-1 font-medium">Kills</th><th className="px-1 font-medium">Penalty</th><th className="px-2 text-right font-medium sm:px-3">Points</th></tr></thead>
               <tbody className="divide-y divide-border">
                 {teams.map((t) => {
                   const v = draft[t.registration_id];
                   return (
                     <tr key={t.registration_id}>
-                      <td className="max-w-[190px] truncate px-3 py-1.5"><span className="mr-2 text-xs tabular-nums text-muted-foreground">{t.slot_number}</span>{t.team_name}</td>
-                      {(["placement", "kills", "penalty"] as const).map((key) => <td key={key} className="px-1 py-1 text-center"><input aria-label={`${key === "placement" ? "Place" : key === "kills" ? "Kills" : "Penalty"} of ${t.team_name}`} inputMode="numeric" className={cn(input, "w-14 px-1 text-center tabular-nums")} value={v[key]} onChange={(e) => set(t.registration_id, key, e.target.value)} /></td>)}
-                      <td className="px-3 text-right font-semibold tabular-nums">{v.placement ? matchPoints(event.points_system, Number(v.placement), Number(v.kills || 0), Number(v.penalty || 0)) : "–"}</td>
+                      <td className="max-w-[110px] truncate py-1.5 pl-3 pr-1 sm:max-w-[190px]"><span className="mr-2 text-xs tabular-nums text-muted-foreground">{t.slot_number}</span>{t.team_name}</td>
+                      {(["placement", "kills", "penalty"] as const).map((key) => <td key={key} className="px-0.5 py-1 text-center sm:px-1"><input aria-label={`${key === "placement" ? "Place" : key === "kills" ? "Kills" : "Penalty"} of ${t.team_name}`} inputMode="numeric" className={cn(input, "w-12 px-1 text-center tabular-nums sm:w-16")} value={v[key]} onChange={(e) => set(t.registration_id, key, e.target.value)} /></td>)}
+                      <td className="px-2 text-right font-semibold tabular-nums sm:px-3">{v.placement ? matchPoints(event.points_system, Number(v.placement), Number(v.kills || 0), Number(v.penalty || 0)) : "–"}</td>
                     </tr>
                   );
                 })}
@@ -253,13 +253,13 @@ function NextStageDialog({ event, stage, path, onClose, onSaved }: { event: Host
             <Field id="n-name" label="Name of the stage">{(p) => <input {...p} maxLength={60} className={input} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
             <Field id="n-groups" label="Groups">{(p) => <input {...p} type="number" min={1} max={64} className={input} value={groups} onChange={(e) => setGroups(e.target.value)} />}</Field>
           </div>
-          {tied.length > 0 && <p className="text-xs text-amber-200">The last place that goes through is tied in {tied.join(", ")}. Check it, or play one more match.</p>}
+          {tied.length > 0 && <p className="text-xs text-amber-900">The last place that goes through is tied in {tied.join(", ")}. Check it, or play one more match.</p>}
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto rounded-lg border border-border p-3">
             {stage.groups.map((g) => (
               <fieldset key={g.group_number}>
                 {stage.group_count > 1 && <legend className="mb-1 text-xs font-semibold text-muted-foreground">{g.name}</legend>}
                 {g.standings.map((r) => (
-                  <label key={r.registration_id} className="flex items-center gap-2 py-0.5 text-[13px]">
+                  <label key={r.registration_id} className="flex items-center gap-2 py-0.5 text-sm">
                     <input type="checkbox" checked={picked.has(r.registration_id)} onChange={(e) => setPicked((all) => { const next = new Set(all); if (e.target.checked) next.add(r.registration_id); else next.delete(r.registration_id); return next; })} />
                     <span className="w-5 text-right text-xs tabular-nums text-muted-foreground">{r.played ? r.rank : "–"}</span><span className="flex-1 truncate">{r.team_name}</span><span className="text-xs tabular-nums text-muted-foreground">{r.points} points</span>
                   </label>

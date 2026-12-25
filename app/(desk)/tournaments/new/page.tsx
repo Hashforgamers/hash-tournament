@@ -14,11 +14,12 @@ export default function NewTournament() {
   const router = useRouter();
   const { me, can } = useHost();
   const [initial] = useState(emptyHostForm);
-  if (!can("manager") || me.organizer.status === "suspended") return <Empty>You cannot make tournaments in this account.</Empty>;
+  if (!can("run")) return <Empty>Your role cannot create tournaments.</Empty>;
+  if (me.organizer.status !== "verified") return <Empty>Hash has to verify you before you can create a tournament.</Empty>;
   return (
     <>
       <PageHeader title="New tournament" />
-      <OrganizerTournamentForm initial={initial} status="new" hostStatus={me.organizer.status} onCancel={() => router.push("/")}
+      <OrganizerTournamentForm initial={initial} status="new" onCancel={() => router.push("/")}
         onSave={async (payload) => {
           const { id } = await hostApi<{ id: string }>("/tournaments", "POST", payload);
           toast.success(payload.status === "published" ? "Entries are open" : "Draft saved");

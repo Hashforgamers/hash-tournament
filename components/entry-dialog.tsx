@@ -6,11 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FieldError } from "@/components/ui/field-error";
 import { ApiError } from "@/lib/http";
+import { area, caption, input as field } from "@/components/ui";
 import type { EntryInput, Registration } from "@/lib/types";
-import { phoneError, sanitizePhoneInput } from "@/lib/validation";
+import { emailError, phoneError, sanitizePhoneInput } from "@/lib/validation";
 
-const field = "h-[34px] w-full rounded-lg border border-border bg-card px-3 text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/60";
-const caption = "mb-1 block text-xs font-medium text-muted-foreground";
 
 export function EntryDialog({ entry, solo, fee, maxPlayers, onClose, onSave, onSaved }: {
   entry: Registration | null; solo: boolean; fee: boolean; maxPlayers: number;
@@ -21,6 +20,7 @@ export function EntryDialog({ entry, solo, fee, maxPlayers, onClose, onSave, onS
   const [name, setName] = useState(entry?.team_name || "");
   const [contact, setContact] = useState(entry?.contact_name || "");
   const [phone, setPhone] = useState(entry?.contact_phone || "");
+  const [email, setEmail] = useState(entry?.contact_email || "");
   const [players, setPlayers] = useState((entry?.players || []).join("\n"));
   const [notes, setNotes] = useState(entry?.notes || "");
   const [paid, setPaid] = useState(false);
@@ -34,11 +34,13 @@ export function EntryDialog({ entry, solo, fee, maxPlayers, onClose, onSave, onS
     const bad = phone !== (entry?.contact_phone || "") ? phoneError(phone, { required: false }) : null;
     if (!name.trim()) return setErrors({ team_name: solo ? "Enter the player's name" : "Enter the team's name" });
     if (bad) return setErrors({ contact_phone: bad });
+    const badEmail = email.trim() ? emailError(email.trim()) : null;
+    if (badEmail) return setErrors({ contact_email: badEmail });
     setSaving(true);
     setErrors({});
     try {
       await onSave({
-        team_name: name.trim(), contact_name: contact.trim(), contact_phone: phone.trim(), notes: notes.trim(),
+        team_name: name.trim(), contact_name: contact.trim(), contact_phone: phone.trim(), contact_email: email.trim(), notes: notes.trim(),
         ...(online || solo ? {} : { players: players.split(/[\n,]/).map((p) => p.trim()).filter(Boolean) }),
         ...(entry ? {} : { paid, checked_in: here }),
       });
@@ -64,7 +66,7 @@ export function EntryDialog({ entry, solo, fee, maxPlayers, onClose, onSave, onS
           {!solo && !online && (
             <div>
               <label className={caption} htmlFor="e-players">Players, one on each line (up to {maxPlayers})</label>
-              <textarea id="e-players" rows={Math.min(5, maxPlayers)} className={`${field} h-auto py-2`} value={players} onChange={(e) => setPlayers(e.target.value)} />
+              <textarea id="e-players" rows={Math.min(5, maxPlayers)} className={area} value={players} onChange={(e) => setPlayers(e.target.value)} />
               <FieldError message={errors.players} className="mt-1" />
             </div>
           )}
@@ -81,11 +83,16 @@ export function EntryDialog({ entry, solo, fee, maxPlayers, onClose, onSave, onS
             </div>
           </div>
           <div>
+            <label className={caption} htmlFor="e-email">Email for the passes</label>
+            <input id="e-email" type="email" className={field} maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} />
+            <FieldError message={errors.contact_email} className="mt-1" />
+          </div>
+          <div>
             <label className={caption} htmlFor="e-notes">Note for staff</label>
             <input id="e-notes" className={field} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} />
           </div>
           {!entry && (
-            <div className="flex flex-wrap gap-4 text-[13px] text-foreground">
+            <div className="flex flex-wrap gap-4 text-sm text-foreground">
               <label className="flex items-center gap-2"><input type="checkbox" checked={here} onChange={(e) => setHere(e.target.checked)} />They are here</label>
               {fee && <label className="flex items-center gap-2"><input type="checkbox" checked={paid} onChange={(e) => setPaid(e.target.checked)} />Entry fee paid</label>}
             </div>

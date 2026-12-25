@@ -123,12 +123,15 @@ export interface Registration {
   points?: number | null;
   players?: string[];
   created_at: string;
+  payment_reference?: string | null;
+  payment_sent_at?: string | null;
 }
 
 export interface EntryInput {
   team_name?: string;
   contact_name?: string;
   contact_phone?: string;
+  contact_email?: string;
   players?: string[];
   notes?: string;
   paid?: boolean;

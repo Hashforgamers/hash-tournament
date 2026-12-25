@@ -1,40 +1,13 @@
 import type { ReactNode } from "react"
-import { cn } from "@/lib/utils"
 
-interface PageHeaderProps {
-  title: ReactNode
-  /** Optional count shown as a quiet pill after the title (e.g. number of items). */
-  count?: number | string | null
-  description?: ReactNode
-  /** Right-aligned actions: primary button last. */
-  actions?: ReactNode
-  /** Optional tabs row under the title. */
-  tabs?: ReactNode
-  /** Optional filter / search toolbar row. */
-  toolbar?: ReactNode
-  className?: string
-}
-
-/**
- * Standard page header: 22px title (+ count), optional description, actions on the right,
- * then optional tabs and toolbar rows. Horizontal / top padding comes from the shell's
- * content area (24px / 20px), so pages line up with the top bar.
- */
-export function PageHeader({ title, count, description, actions, tabs, toolbar, className }: PageHeaderProps) {
+export function PageHeader({ title, description, actions }: { title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className={cn("feature-page-header hash-page-header", className)}>
-      <div className="feature-page-header-row hash-page-header-row">
-        <div className="min-w-0">
-          <h1 className="hash-page-title">
-            <span className="truncate">{title}</span>
-            {count !== undefined && count !== null && count !== "" && <span className="hash-page-count">{count}</span>}
-          </h1>
-          {description && <p className="hash-page-description">{description}</p>}
-        </div>
-        {actions && <div className="page-header-actions hash-page-actions">{actions}</div>}
+    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <div className="min-w-0 max-w-3xl">
+        <h1 className="narrow text-2xl font-bold sm:text-3xl">{title}</h1>
+        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
       </div>
-      {tabs && <div className="hash-page-tabs">{tabs}</div>}
-      {toolbar && <div className="hash-page-toolbar">{toolbar}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
   )
 }

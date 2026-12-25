@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 export function FieldError({ id, message, show = true, className }: { id?: string; message?: string | null; show?: boolean; className?: string }) {
   if (!message || !show) return null;
   return (
-    <p id={id} role="alert" className={cn("text-xs font-medium text-red-700", className)}>
+    <p id={id} role="alert" className={cn("text-xs font-medium text-red-300", className)}>
       {message}
     </p>
   );

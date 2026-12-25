@@ -32,7 +32,7 @@ export default function OrganizerHome() {
   return (
     <>
       <PageHeader title="Tournaments" actions={can("run") && verified && <Button asChild><Link href="/tournaments/new"><Plus />New tournament</Link></Button>} />
-      {error ? <div className="flex flex-col items-center gap-3 py-12"><p role="alert" className="text-sm text-red-700">{error}</p><Button variant="outline" onClick={load}>Try again</Button></div>
+      {error ? <div className="flex flex-col items-center gap-3 py-12"><p role="alert" className="text-sm text-red-300">{error}</p><Button variant="outline" onClick={load}>Try again</Button></div>
         : !rows ? <HashLoader label="Loading tournaments…" />
         : !rows.length ? <Empty>No tournaments yet. {can("run") ? "Create your first one. You can save a draft and publish it later." : "They appear here when your team creates one."}</Empty>
         : (
@@ -42,11 +42,11 @@ export default function OrganizerHome() {
               return (
                 <li key={e.id} className={`${rowPad} relative flex items-center gap-4 py-3.5 focus-within:bg-muted/60 hover:bg-muted/60 sm:gap-6`}>
                   <div className="flex w-12 shrink-0 flex-col items-center self-start text-center leading-none lg:self-center" aria-hidden>
-                    <span className="text-xs font-semibold">{start.toLocaleDateString("en-IN", { month: "short" })}</span><span className="narrow mt-1 text-3xl font-extrabold tabular-nums">{start.getDate()}</span>
+                    <span className="text-xs font-semibold">{start.toLocaleDateString("en-IN", { month: "short" })}</span><span className="font-display mt-1 text-3xl tabular-nums">{start.getDate()}</span>
                   </div>
                   <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-2 lg:grid lg:grid-cols-[minmax(0,1fr)_280px_120px_96px]">
                     <div className="min-w-0 flex-1 basis-56">
-                      <Link href={can("view") ? `/tournaments/${e.id}` : `/tournaments/${e.id}/gate`} className="narrow break-words text-xl font-bold after:absolute after:inset-0 focus-visible:outline-none">{e.title}</Link>
+                      <Link href={can("view") ? `/tournaments/${e.id}` : `/tournaments/${e.id}/gate`} className="break-words text-xl font-semibold after:absolute after:inset-0 focus-visible:outline-none">{e.title}</Link>
                       <p className="text-sm text-muted-foreground">{gameLabel(e.game)}, {start.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}, {e.venue_type === "venue" ? e.venue : "online"}{e.prize_pool ? `, ${rupees(e.prize_pool)} in prizes` : ""}</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">

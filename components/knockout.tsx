@@ -38,7 +38,7 @@ export function KnockoutPanel({ detail, run, busy, base }: PanelProps) {
         <div><h3 className="text-lg font-bold">Make the bracket</h3><p className="mt-1 text-sm text-muted-foreground">Do this when entries are complete. After that you cannot add or take out teams, unless you clear it.</p></div>
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={onlyHere} onChange={(e) => setOnlyHere(e.target.checked)} /><span>Only teams that checked in <span className="text-muted-foreground">({here} of {confirmed.length})</span></span></label>
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} /><span>Random draw <span className="text-muted-foreground">(off: in the order they entered)</span></span></label>
-        {waiting > 0 && <p className="text-xs text-amber-900">{waiting} {waiting === 1 ? "team is" : "teams are"} still waiting and will be left out. Accept them under Teams first.</p>}
+        {waiting > 0 && <p className="text-xs text-amber-200">{waiting} {waiting === 1 ? "team is" : "teams are"} still waiting and will be left out. Accept them under Teams first.</p>}
         <Button type="button" disabled={!!busy || count < 2} onClick={() => run("bracket", () => hostApi(`${base}/bracket`, "POST", { require_check_in: onlyHere, shuffle }), "The bracket is ready")}>{count < 2 ? "At least 2 teams are needed" : `Make bracket with ${count} teams`}</Button>
       </div>
     );
@@ -57,7 +57,7 @@ export function KnockoutPanel({ detail, run, busy, base }: PanelProps) {
         <section className="space-y-2">
           <h3 className="text-lg font-bold">Results sent by the teams</h3>
           {attention.map((m) => (
-            <div key={m.id} className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs">
+            <div key={m.id} className="space-y-2 rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 py-2.5 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">{m.team_a_name} vs {m.team_b_name}{m.disputes.length > 0 && <Badge variant="danger">Disputed</Badge>}<span className="font-normal text-muted-foreground">{roundName(m.round_number, last)}</span></span>
                 {can("results") && <Button type="button" size="sm" disabled={!!busy} onClick={() => setScoring(m)}>Decide</Button>}
@@ -66,13 +66,13 @@ export function KnockoutPanel({ detail, run, busy, base }: PanelProps) {
                 <p key={i} className="text-muted-foreground"><span className="text-foreground">{r.team_name}</span> says {name(m, r.winner_team_id)} won{r.team_a_score != null && r.team_b_score != null ? ` ${r.team_a_score}:${r.team_b_score}` : ""}, {shortTime(r.created_at)}.
                   {r.notes ? ` “${r.notes}”` : ""}{safeLink(r.screenshot_url) && <a href={safeLink(r.screenshot_url)!} target="_blank" rel="noopener noreferrer nofollow" className="ml-1.5 inline-flex items-center gap-1 text-primary hover:underline">Proof<ExternalLink className="h-3 w-3" /></a>}</p>
               ))}
-              {m.disputes.filter((d) => d.reason !== "Captain result mismatch").map((d, i) => <p key={`d${i}`} className="text-amber-900"><span className="font-semibold">{d.team_name}</span> disputes it: {d.reason || "no reason given"}</p>)}
+              {m.disputes.filter((d) => d.reason !== "Captain result mismatch").map((d, i) => <p key={`d${i}`} className="text-amber-200"><span className="font-semibold">{d.team_name}</span> disputes it: {d.reason || "no reason given"}</p>)}
             </div>
           ))}
         </section>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">{champion ? <span className="inline-flex items-center gap-1.5 font-semibold text-foreground"><Trophy className="h-4 w-4 text-amber-500" />{champion} won the final</span> : can("results") ? "Open a match to enter its result." : ""}</p>
+        <p className="text-sm text-muted-foreground">{champion ? <span className="inline-flex items-center gap-1.5 font-semibold text-foreground"><Trophy className="h-4 w-4 text-amber-300" />{champion} won the final</span> : can("results") ? "Open a match to enter its result." : ""}</p>
         {!locked && can("run") && <Button type="button" size="sm" variant="outline" disabled={!!busy} onClick={async () => {
           const played = matches.some((m) => m.winner_team_id && !m.is_bye);
           if (await confirmDialog(played ? "Clear the bracket? Every match result is lost." : "Clear the bracket? You can then change the teams and make it again.")) void run("clear", () => hostApi(`${base}/bracket`, "DELETE"), "Bracket cleared");

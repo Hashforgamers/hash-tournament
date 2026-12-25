@@ -66,9 +66,9 @@ export default function GatePage() {
   return (
     <>
       <PageHeader title="Gate" description={<>{can("view") ? <Link href={base} className="font-semibold text-primary hover:underline">{list.event.title}</Link> : list.event.title}{list.event.venue ? `, ${list.event.venue}` : ""}</>}
-        actions={<p className="text-sm"><strong className="narrow text-3xl font-extrabold tabular-nums">{list.inside}</strong> of {list.players} players are in</p>} />
+        actions={<p className="text-sm"><strong className="font-display text-3xl tabular-nums">{list.inside}</strong> of {list.players} players are in</p>} />
       <div className="grid items-start gap-x-10 gap-y-5 border-t border-border pt-5 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
-        <div className="space-y-3 lg:sticky lg:top-6">
+        <div className="space-y-3 lg:sticky lg:top-24">
           <div aria-live="assertive">{shown && <Result shown={shown} onUndo={undo} />}</div>
           {camera && <Scanner paused={busy} onCode={scan} />}
           <Button size="lg" className="w-full" variant={camera ? "outline" : "default"} disabled={closed} onClick={() => { setCamera(!camera); setShown(null); }}>{camera ? <><CameraOff />Close the camera</> : <><Camera />Scan passes</>}</Button>
@@ -83,7 +83,7 @@ export default function GatePage() {
             <ul className="mt-5 grid items-start gap-x-10 gap-y-6 xl:grid-cols-2 2xl:grid-cols-3">
               {teams.map((t) => (
                 <li key={t.registration_id}>
-                  <h2 className="narrow flex items-baseline justify-between gap-3 border-b border-border pb-1 text-lg font-bold"><span className="break-words">{t.team}</span><span className="text-sm font-semibold tabular-nums text-muted-foreground">{t.players.filter((p) => p.checked_in_at).length}/{t.players.length}</span></h2>
+                  <h2 className="flex items-baseline justify-between gap-3 border-b border-border pb-1 text-lg font-semibold"><span className="break-words">{t.team}</span><span className="text-sm font-semibold tabular-nums text-muted-foreground">{t.players.filter((p) => p.checked_in_at).length}/{t.players.length}</span></h2>
                   <ul>
                     {t.players.map((p) => (
                       <li key={p.id} className="flex min-h-12 items-center justify-between gap-3 border-b border-border/60 py-1.5 last:border-0">
@@ -106,10 +106,10 @@ export default function GatePage() {
 function Result({ shown, onUndo }: { shown: Shown; onUndo: (p: GatePass) => void }) {
   const fresh = shown.ok && shown.scan.result === "in";
   return (
-    <div className={cn("rounded-xl p-5", fresh ? "bg-go" : shown.ok ? "bg-amber-300" : "bg-red-700 text-white")}>
-      <p className="narrow text-3xl font-extrabold">{fresh ? "Let in" : shown.ok ? "Already used" : "Stop"}</p>
+    <div className={cn("rounded-xl p-5", fresh ? "bg-go text-black" : shown.ok ? "bg-amber-300 text-black" : "bg-red-700 text-white")}>
+      <p className="font-display text-3xl">{fresh ? "Let in" : shown.ok ? "Already used" : "Stop"}</p>
       {shown.ok ? <>
-        <p className="narrow mt-2 break-words text-2xl font-bold">{shown.scan.player.name}</p>
+        <p className="font-display mt-2 break-words text-2xl">{shown.scan.player.name}</p>
         <p className="break-words">{shown.scan.team}, {shown.scan.inside} of {shown.scan.of} players are in</p>
         {!fresh && <p className="mt-1">Used {shown.scan.player.checked_in_at && shortTime(shown.scan.player.checked_in_at)}{shown.scan.checked_in_by && `, scanned by ${shown.scan.checked_in_by}`}. Ask for an ID.</p>}
         {fresh && <button type="button" className="mt-2 text-sm font-semibold underline" onClick={() => onUndo(shown.scan.player)}>Undo</button>}

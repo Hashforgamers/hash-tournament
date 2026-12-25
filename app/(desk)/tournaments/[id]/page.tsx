@@ -27,6 +27,7 @@ import { WEBSITE_URL } from "@/lib/poster-output";
 import { hostApi, type HostDetail } from "@/lib/api";
 import { hostNextStep, runSheet, type HostTab } from "@/lib/setup";
 import { STATUS_LABEL, STATUS_TONE, cupPath, gameLabel, prizeText, rupees } from "@/lib/tournament-setup";
+import { cn } from "@/lib/utils";
 
 const REFRESH_MS = 20_000;
 const TABS: HostTab[] = ["teams", "play", "results", "disputes", "sponsors", "updates"];
@@ -62,13 +63,14 @@ export default function RunTournament() {
 
   if (!can("view")) return <Empty>Your role only opens the gate. <Link className="font-semibold text-primary hover:underline" href={`/tournaments/${id}/gate`}>Open the gate</Link></Empty>;
   if (!detail) {
-    return <div className="flex flex-col items-center gap-3 py-20 text-center">{error ? <><p role="alert" className="text-sm text-red-700">{error}</p><Button variant="outline" asChild><Link href="/">Back to tournaments</Link></Button></> : <HashLoader label="Opening tournament…" />}</div>;
+    return <div className="flex flex-col items-center gap-3 py-20 text-center">{error ? <><p role="alert" className="text-sm text-red-300">{error}</p><Button variant="outline" asChild><Link href="/">Back to tournaments</Link></Button></> : <HashLoader label="Opening tournament…" />}</div>;
   }
   const { event, registrations, winners } = detail;
   const active = registrations.filter((r) => r.status !== "canceled");
   const waiting = active.filter((r) => r.status === "pending").length;
   const points = event.format === "points_table";
   const step = hostNextStep(detail);
+  const finished = !step.action && (winners.length > 0 || event.status === "canceled");
   const current = tab || step.tab;
   const editable = can("run") && me.organizer.status !== "suspended";
   const badge = event.status === "published" && detail.matches.length + detail.stages.length ? "ongoing" : event.status;
@@ -95,24 +97,24 @@ export default function RunTournament() {
                   if (await run("copy", async () => { copy = (await hostApi<{ id: string }>(`${base}/duplicate`, "POST")).id; }, "Copied as a draft")) router.push(`/tournaments/${copy}/edit`);
                 }}>Copy to a new draft</DropdownMenuItem>}
                 {event.status === "draft" && !registrations.length ? (
-                  <DropdownMenuItem className="text-red-700" onSelect={async () => {
+                  <DropdownMenuItem className="text-red-300" onSelect={async () => {
                     if (!(await confirmDialog(`Delete the draft ${event.title}?`))) return;
                     try { await hostApi(base, "DELETE"); router.push("/"); } catch (cause) { setError(problem(cause)); }
                   }}>Delete draft</DropdownMenuItem>
-                ) : event.status !== "canceled" && !winners.length && <DropdownMenuItem className="text-red-700" onSelect={() => setCanceling(true)}>Cancel tournament</DropdownMenuItem>}
+                ) : event.status !== "canceled" && !winners.length && <DropdownMenuItem className="text-red-300" onSelect={() => setCanceling(true)}>Cancel tournament</DropdownMenuItem>}
               </DropdownMenuContent>
             </DropdownMenu>
           )}
         </>} />
 
-      {error && <p role="alert" className="text-sm font-medium text-amber-900">{error} The page may be out of date.</p>}
+      {error && <p role="alert" className="text-sm font-medium text-amber-200">{error} The page may be out of date.</p>}
       <RunSheet steps={runSheet(detail)} onOpen={setTab} />
-      <section aria-label="Next step" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl bg-rail px-4 py-3.5 text-white sm:px-5">
-        <div className="min-w-0 flex-1 basis-64"><h2 className="narrow text-xl font-bold">{step.title}</h2><p className="text-sm text-white/85">{step.hint}</p></div>
+      <section aria-label="Next step" className={cn("flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl px-5 py-4 sm:px-6", finished ? "border border-border bg-card" : "brand-gradient text-black")}>
+        <div className="min-w-0 flex-1 basis-64"><h2 className="font-display text-2xl">{step.title}</h2><p className="mt-0.5 text-sm font-medium">{step.hint}</p></div>
         {step.action === "publish" ? editable && me.organizer.status === "verified" && (detail.platform.due
           ? can("fees") && <PayFee path={`${base}/platform-fee`} amount={detail.platform.due} label="Pay platform fee" onDone={load} disabled={!!busy} />
-          : <Button variant="go" disabled={!!busy} onClick={publish}>Publish and open entries</Button>)
-          : step.action && step.tab !== current && <Button variant="go" onClick={() => setTab(step.tab)}>{step.action}</Button>}
+          : <Button variant="dark" disabled={!!busy} onClick={publish}>Publish and open entries</Button>)
+          : step.action && step.tab !== current && <Button variant="dark" onClick={() => setTab(step.tab)}>{step.action}</Button>}
       </section>
 
       <SectionTabs<HostTab> label="Tournament" value={current} onChange={setTab} tabs={[

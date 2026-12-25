@@ -5,8 +5,8 @@ import { toast } from "sonner";
 import { FieldError, invalidProps } from "@/components/ui/field-error";
 import { cn } from "@/lib/utils";
 
-export const input = "h-11 w-full min-w-0 rounded-lg border border-border bg-card px-3 text-base text-foreground placeholder:text-muted-foreground/70 hover:border-foreground/30 focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-muted/60 disabled:opacity-70 aria-[invalid=true]:border-red-600 sm:h-10 sm:text-sm";
-export const area = "w-full rounded-lg border border-border bg-card px-3 py-2 text-base text-foreground placeholder:text-muted-foreground/70 hover:border-foreground/30 focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-muted/60 aria-[invalid=true]:border-red-600 sm:text-sm";
+export const input = "h-11 w-full min-w-0 rounded-lg border border-border bg-white/[0.05] px-3.5 text-base text-foreground placeholder:text-muted-foreground/70 hover:border-foreground/30 focus:outline-none focus:border-white/50 focus:ring-1 focus:ring-white/50 disabled:bg-muted/60 disabled:opacity-70 aria-[invalid=true]:border-red-400 sm:h-10 sm:text-sm";
+export const area = "w-full rounded-lg border border-border bg-white/[0.05] px-3.5 py-2.5 text-base text-foreground placeholder:text-muted-foreground/70 hover:border-foreground/30 focus:outline-none focus:border-white/50 focus:ring-1 focus:ring-white/50 disabled:bg-muted/60 aria-[invalid=true]:border-red-400 sm:text-sm";
 export const caption = "mb-1 block text-sm font-semibold text-foreground";
 export const panel = "rounded-xl border border-border bg-card p-4 sm:p-5";
 
@@ -51,12 +51,12 @@ export function Section({ title, hint, children }: { title: React.ReactNode; hin
 export function Pill({ on, className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { on: boolean }) {
   return (
     <button type="button" aria-pressed={on} {...props}
-      className={cn("min-h-11 rounded-lg border px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-10",
-        on ? "border-primary bg-primary text-white" : "border-border bg-card text-foreground hover:border-foreground/40", className)} />
+      className={cn("min-h-11 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-10",
+        on ? "border-white bg-white text-black" : "border-border bg-card text-foreground hover:border-foreground/40", className)} />
   );
 }
 
-const NOTE = { info: "border-primary/25 bg-primary/5", warning: "border-amber-300 bg-amber-50", danger: "border-red-300 bg-red-50", success: "border-green-300 bg-green-50" };
+const NOTE = { info: "border-primary/25 bg-primary/5", warning: "border-amber-400/30 bg-amber-500/10", danger: "border-red-400/30 bg-red-500/10", success: "border-emerald-400/30 bg-emerald-500/10" };
 
 /** A message that belongs to the page, not to one field. */
 export function Note({ tone = "info", title, className, children, action }: { tone?: keyof typeof NOTE; title?: React.ReactNode; className?: string; children?: React.ReactNode; action?: React.ReactNode }) {

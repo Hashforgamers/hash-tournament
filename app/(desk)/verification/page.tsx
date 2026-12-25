@@ -29,7 +29,7 @@ function Step({ n, title, done, children }: { n: number; title: string; done: bo
   return (
     <li className="grid gap-x-10 gap-y-4 border-t border-border py-7 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]">
       <div className="flex items-start gap-3.5">
-      <span aria-hidden className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full font-bold", done ? "bg-go text-foreground" : "bg-primary/10 text-primary")}>{done ? <Check className="h-5 w-5" /> : n}</span>
+      <span aria-hidden className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full font-bold", done ? "bg-go text-black" : "bg-primary/10 text-primary")}>{done ? <Check className="h-5 w-5" /> : n}</span>
       <h2 className="pt-1.5 text-lg font-bold leading-snug">{title}{done && <span className="sr-only"> (done)</span>}</h2>
       </div>
       <div className="min-w-0 space-y-4 lg:pt-1.5">{children}</div>
@@ -138,7 +138,7 @@ function DocumentBox({ kind, doc, open, onChange }: { kind: DocumentKind; doc?: 
         <h3 className="font-bold">{title}</h3>
         {doc ? <Badge variant={doc.status === "accepted" ? "success" : doc.status === "rejected" ? "danger" : "info"}>{doc.status === "accepted" ? "Accepted" : doc.status === "rejected" ? "Send it again" : "Received"}</Badge> : <Badge>Missing</Badge>}
       </div>
-      {doc?.status === "rejected" && doc.note && <p className="text-sm font-medium text-red-700">{doc.note}</p>}
+      {doc?.status === "rejected" && doc.note && <p className="text-sm font-medium text-red-300">{doc.note}</p>}
       {!form ? (
         <p className="break-words text-sm text-muted-foreground">{doc ? <>{doc.file_name}, {shortTime(doc.uploaded_at)}. {open && doc.status === "waiting" && <Button type="button" variant="link" onClick={() => setEditing(true)}>Replace</Button>}</> : "Not sent."}</p>
       ) : (

@@ -23,7 +23,7 @@ export default function SponsorPage() {
   return (
     <PublicPage>
       <header>
-        <h1 className="narrow break-words text-3xl font-extrabold">{event.host} would like {data.name} as a sponsor</h1>
+        <h1 className="font-display break-words text-3xl">{event.host} would like {data.name} as a sponsor</h1>
         <p className="mt-1">{event.title}, {gameLabel(event.game)}, {longTime(event.start_at)}, {event.venue_type === "venue" ? event.venue : "online"}</p>
         {event.host_slug && <a className="mt-1 inline-block text-sm font-semibold text-primary hover:underline" href={`${WEBSITE_URL}/organizers/${event.host_slug}`} target="_blank" rel="noopener noreferrer">See the host&apos;s page</a>}
       </header>
@@ -32,7 +32,7 @@ export default function SponsorPage() {
         : !data.open && <Note title="This offer is closed">Contact {event.host}.</Note>}
       <section className={`${panel} space-y-5`}>
         <div className="flex items-center justify-between gap-4 border-b border-border pb-4">
-          <div><p className="text-sm text-muted-foreground">You pay {event.host}</p><p className="narrow text-4xl font-extrabold tabular-nums">{data.amount ? rupees(data.amount) : "No money"}</p></div>
+          <div><p className="text-sm text-muted-foreground">You pay {event.host}</p><p className="font-display text-4xl tabular-nums">{data.amount ? rupees(data.amount) : "No money"}</p></div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {data.logo_url && <img src={data.logo_url} alt={`Logo of ${data.name}`} className="h-16 max-w-[130px] object-contain" />}
         </div>

@@ -34,8 +34,8 @@ export function PrizesPanel({ detail, run, busy, base }: PanelProps) {
         <ol className={cn(list, "-mt-5 border-t-0")}>
           {winners.map((w) => (
             <li key={w.rank} className={cn(rowPad, "flex flex-wrap items-center gap-x-4 gap-y-3 py-3.5")}>
-              <Medal className={["text-amber-500", "text-foreground/50", "text-amber-800"][w.rank - 1] || "text-muted-foreground"} />
-              <span className="min-w-0 flex-1 basis-48"><span className="narrow block break-words text-xl font-bold">{w.team_name}</span><span className="text-sm text-muted-foreground">{place(w.rank)}{w.prize ? `, ${prizeText(w.prize)}` : ""}{w.prize_reference ? `, reference ${w.prize_reference}` : ""}</span>
+              <Medal className={["text-amber-300", "text-foreground/50", "text-amber-600"][w.rank - 1] || "text-muted-foreground"} />
+              <span className="min-w-0 flex-1 basis-48"><span className="block break-words text-xl font-semibold">{w.team_name}</span><span className="text-sm text-muted-foreground">{place(w.rank)}{w.prize ? `, ${prizeText(w.prize)}` : ""}{w.prize_reference ? `, reference ${w.prize_reference}` : ""}</span>
                 {w.prize && !w.prize_paid_at && can("money") && <span className="block text-sm">{w.send_to ? <>Send to <AccountText account={w.send_to} /></> : "The team has not said yet where to send it. The link is in its email."}</span>}</span>
               {w.prize && (w.prize_confirmed_at ? <Badge variant="success"><Check className="mr-1 h-3 w-3" />Team confirmed it</Badge> : w.prize_paid_at ? (
                 <span className="flex items-center gap-2 text-xs text-muted-foreground">Paid {shortTime(w.prize_paid_at)}
@@ -71,7 +71,7 @@ export function PrizesPanel({ detail, run, busy, base }: PanelProps) {
     <div className="max-w-3xl space-y-3">
       <h2 className="text-lg font-bold">Who won?</h2>
       <p className="text-sm text-muted-foreground">{suggested.length ? "Filled in from the matches. Check them, then publish." : "Choose the winners. When you enter match results, this fills in by itself."}</p>
-      {tied && <p className="text-xs text-amber-900">Some teams are tied. Check the order.</p>}
+      {tied && <p className="text-xs text-amber-200">Some teams are tied. Check the order.</p>}
       {Array.from({ length: rows }, (_, i) => {
         const prize = prizes.find((p) => p.rank === i + 1);
         return (

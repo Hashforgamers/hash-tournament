@@ -30,7 +30,7 @@ function DisputeCard({ dispute: d, busy, canDecide, onDecide }: { dispute: Dispu
   return (
     <article className="space-y-3 border-t border-border pt-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div><h3 className="narrow break-words text-lg font-bold">{d.team}</h3><p className="text-sm text-muted-foreground">{DISPUTE_TOPICS.find(([id]) => id === d.topic)?.[1]}, {shortTime(d.created_at)}</p></div><Badge variant={tone}>{label}</Badge>
+        <div><h3 className="break-words text-lg font-semibold">{d.team}</h3><p className="text-sm text-muted-foreground">{DISPUTE_TOPICS.find(([id]) => id === d.topic)?.[1]}, {shortTime(d.created_at)}</p></div><Badge variant={tone}>{label}</Badge>
       </div>
       <p className="whitespace-pre-wrap break-words text-sm">{d.body}</p>
       {safeLink(d.proof_url) && <a className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline" href={safeLink(d.proof_url)!} target="_blank" rel="noopener noreferrer nofollow">Open the proof<ExternalLink className="h-4 w-4" /></a>}

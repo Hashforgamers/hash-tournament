@@ -105,7 +105,7 @@ export function GroupsPanel({ detail, run, busy, base }: PanelProps) {
                       </select>
                     ) : <span className="text-xs font-normal text-muted-foreground">slot {r.slot_number}</span>}</span></td>
                   <td className={`${cell} hidden sm:table-cell`}>{r.played}</td><td className={cell}>{r.wins}</td><td className={`${cell} hidden sm:table-cell`}>{r.placement_points}</td>
-                  <td className={cell}>{r.kills}</td><td className={`${cell} font-semibold`}>{r.points}{r.penalty > 0 && <span className="ml-1 text-xs font-normal text-red-700" title="Penalty">−{r.penalty}</span>}</td>
+                  <td className={cell}>{r.kills}</td><td className={`${cell} font-semibold`}>{r.points}{r.penalty > 0 && <span className="ml-1 text-xs font-normal text-red-300" title="Penalty">−{r.penalty}</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -136,7 +136,7 @@ function FirstDraw({ event, confirmed, here, waiting, busy, onDraw }: { event: H
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} /><span>Random draw <span className="text-muted-foreground">(off: in the order they entered)</span></span></label>
       <Field id="g-count" label="Number of groups" hint={valid ? `${count} teams, ${n === 1 ? "all in one room" : `about ${Math.ceil(count / n)} in each group`}` : undefined}>
         {(p) => <input {...p} type="number" min={1} max={64} className={cn(input, "max-w-[120px]")} value={groups} onChange={(e) => setTyped(e.target.value)} />}</Field>
-      {waiting > 0 && <p className="text-xs text-amber-900">{waiting} {waiting === 1 ? "team is" : "teams are"} still waiting and will be left out. Accept them under Teams first.</p>}
+      {waiting > 0 && <p className="text-xs text-amber-200">{waiting} {waiting === 1 ? "team is" : "teams are"} still waiting and will be left out. Accept them under Teams first.</p>}
       <Button type="button" disabled={!!busy || !valid} onClick={() => onDraw({ name: n === 1 ? "Main stage" : "Groups", group_count: n, shuffle, require_check_in: onlyHere })}>{count < 2 ? "At least 2 teams are needed" : `Draw ${count} teams`}</Button>
     </div>
   );
@@ -253,7 +253,7 @@ function NextStageDialog({ event, stage, path, onClose, onSaved }: { event: Host
             <Field id="n-name" label="Name of the stage">{(p) => <input {...p} maxLength={60} className={input} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
             <Field id="n-groups" label="Groups">{(p) => <input {...p} type="number" min={1} max={64} className={input} value={groups} onChange={(e) => setGroups(e.target.value)} />}</Field>
           </div>
-          {tied.length > 0 && <p className="text-xs text-amber-900">The last place that goes through is tied in {tied.join(", ")}. Check it, or play one more match.</p>}
+          {tied.length > 0 && <p className="text-xs text-amber-200">The last place that goes through is tied in {tied.join(", ")}. Check it, or play one more match.</p>}
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto rounded-lg border border-border p-3">
             {stage.groups.map((g) => (
               <fieldset key={g.group_number}>

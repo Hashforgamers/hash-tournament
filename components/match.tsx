@@ -17,7 +17,7 @@ export function MatchCard({ match: m, onOpen }: { match: TournamentMatch; onOpen
     const won = Boolean(id && m.winner_team_id === id);
     return (
       <span className={cn("flex items-center justify-between gap-2 px-3 py-1.5 text-sm", won ? "font-semibold text-foreground" : m.winner_team_id || !id ? "text-muted-foreground" : "text-foreground")}>
-        <span className="flex min-w-0 items-center gap-1.5">{won && <Check className="h-3.5 w-3.5 shrink-0 text-green-700" aria-label="Won" />}<span className="truncate">{name || "To be decided"}</span></span>
+        <span className="flex min-w-0 items-center gap-1.5">{won && <Check className="h-3.5 w-3.5 shrink-0 text-emerald-300" aria-label="Won" />}<span className="truncate">{name || "To be decided"}</span></span>
         <span className="tabular-nums">{score ?? ""}</span>
       </span>
     );
@@ -87,7 +87,7 @@ export function ScoreDialog({ match: m, onClose, onSave, onSaved }: {
           {side(m.team_a_id!, m.team_a_name, a, "a")}
           {side(m.team_b_id!, m.team_b_name, b, "b")}
           <p className="text-xs text-muted-foreground">Scores are optional. For a no-show, pick the team that is here.</p>
-          {error && <p role="alert" className="text-xs font-medium text-red-700">{error}</p>}
+          {error && <p role="alert" className="text-xs font-medium text-red-300">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
             <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save result"}</Button>

@@ -4,26 +4,27 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BadgeCheck, Building2, LogOut, Trophy, Users } from "lucide-react";
+import { BadgeCheck, Building2, LogOut, ReceiptIndianRupee, Trophy, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { HashLoader } from "@/components/ui/hash-loader";
-import { clearHostToken, hostApi, hostToken, type HostRole, type HostStatus, type Me } from "@/lib/api";
-import { atLeast } from "@/lib/setup";
+import { clearHostToken, hostApi, hostToken, type Can, type HostStatus, type Me } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { problem } from "./ui";
+import { Note, problem } from "./ui";
 
-const Context = createContext<{ me: Me; setMe: (me: Me) => void; can: (role: HostRole) => boolean } | null>(null);
+const Context = createContext<{ me: Me; setMe: (me: Me) => void; reload: () => Promise<void>; can: (what: Can) => boolean } | null>(null);
 export const useHost = () => useContext(Context)!;
 
 export const STATUS: Record<HostStatus, { label: string; tone: "neutral" | "info" | "success" | "warning" | "danger" }> = {
   draft: { label: "Not verified", tone: "neutral" }, submitted: { label: "Being checked", tone: "info" }, verified: { label: "Verified", tone: "success" },
   rejected: { label: "Needs changes", tone: "warning" }, suspended: { label: "Suspended", tone: "danger" },
 };
-const NAV = [
-  { href: "/", label: "Tournaments", icon: Trophy, on: (path: string) => path === "/" || path.startsWith("/tournaments") },
-  { href: "/profile", label: "Organization", icon: Building2, on: (path: string) => path === "/profile" },
-  { href: "/team", label: "Team", icon: Users, on: (path: string) => path === "/team" },
+const NAV: { href: string; label: string; short: string; icon: typeof Trophy; needs: Can | null }[] = [
+  { href: "/", label: "Tournaments", short: "Play", icon: Trophy, needs: null },
+  { href: "/verification", label: "Verification", short: "Verify", icon: BadgeCheck, needs: "owner" },
+  { href: "/profile", label: "Organization", short: "Profile", icon: Building2, needs: "view" },
+  { href: "/team", label: "Team and roles", short: "Team", icon: Users, needs: "view" },
+  { href: "/billing", label: "Fees to Hash", short: "Fees", icon: ReceiptIndianRupee, needs: "fees" },
 ];
 
 export function OrganizerShell({ children }: { children: React.ReactNode }) {
@@ -39,47 +40,63 @@ export function OrganizerShell({ children }: { children: React.ReactNode }) {
 
   if (!me) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background text-center">
-        {error ? <><p role="alert" className="text-[13px] text-red-300">{error}</p><Button variant="outline" onClick={load}>Try again</Button></> : <HashLoader label="Opening your workspace…" />}
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-3 px-4 text-center">
+        {error ? <><p role="alert" className="text-sm text-red-700">{error}</p><Button variant="outline" onClick={load}>Try again</Button></> : <HashLoader label="Opening your desk…" />}
       </div>
     );
   }
   const { organizer, member } = me;
+  const can = (what: Can) => member.can.includes(what);
   const status = STATUS[organizer.status];
+  const nav = NAV.filter((n) => !n.needs || can(n.needs));
+  const on = (href: string) => (href === "/" ? path === "/" || path.startsWith("/tournaments") : path === href);
+  const signOut = () => { clearHostToken(); router.replace("/login"); };
   return (
-    <Context.Provider value={{ me, setMe, can: (role) => atLeast(member.role, role) }}>
-      <div className="workspace-ui min-h-screen bg-background text-foreground">
-        <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2.5 sm:px-6">
-            <Link href="/" className="flex min-w-0 items-center gap-2.5">
-              <Image src="/hash_for_gamer_logo.png" alt="Hash" width={30} height={30} className="rounded-lg" />
-              <span className="max-w-[200px] truncate text-sm font-semibold">{organizer.name || "Tournament host"}</span>
-              <Badge variant={status.tone}>{organizer.status === "verified" && <BadgeCheck className="mr-1 h-3 w-3" />}{status.label}</Badge>
-            </Link>
-            <nav aria-label="Workspace" className="order-last flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto">
-              {NAV.map(({ href, label, icon: Icon, on }) => (
-                <Link key={href} href={href} aria-current={on(path) ? "page" : undefined}
-                  className={cn("inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium", on(path) ? "bg-white/[0.09] text-foreground" : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground")}>
-                  <Icon className="h-4 w-4" />{label}
-                </Link>
-              ))}
-            </nav>
-            <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
-              <span className="hidden max-w-[200px] truncate md:block">{member.name || member.email}</span>
-              <Button variant="ghost" size="sm" onClick={() => { clearHostToken(); router.replace("/login"); }}><LogOut />Sign out</Button>
-            </div>
+    <Context.Provider value={{ me, setMe, reload: load, can }}>
+      <div className="lg:grid lg:min-h-dvh lg:grid-cols-[236px_minmax(0,1fr)]">
+        <aside className="no-print sticky top-0 hidden h-dvh flex-col bg-rail px-3 py-4 text-white lg:flex">
+          <Link href="/" className="flex items-center gap-2.5 rounded-lg px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-go">
+            <Image src="/hash_for_gamer_logo.png" alt="" width={36} height={36} className="rounded-lg" /><span className="narrow text-lg font-bold leading-tight">Hash Tournaments</span>
+          </Link>
+          <nav aria-label="Desk" className="mt-7 grid gap-1">
+            {nav.map(({ href, label, icon: Icon }) => (
+              <Link key={href} href={href} aria-current={on(href) ? "page" : undefined}
+                className={cn("flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-go", on(href) ? "bg-white text-foreground" : "text-white/85 hover:bg-white/10")}>
+                <Icon className="h-[18px] w-[18px]" />{label}
+              </Link>
+            ))}
+          </nav>
+          <div className="mt-auto space-y-3 rounded-lg bg-white/10 p-3 text-sm">
+            <div><p className="break-words font-semibold">{organizer.name || "New host"}</p><Badge variant={status.tone} className="mt-1">{status.label}</Badge></div>
+            <p className="break-words text-xs text-white/80">{member.name || member.email}</p>
+            <button type="button" onClick={signOut} className="flex items-center gap-2 text-sm font-semibold hover:underline"><LogOut className="h-4 w-4" />Sign out</button>
           </div>
-        </header>
-        <main className="mx-auto max-w-6xl space-y-4 px-4 py-5 sm:px-6">
-          {organizer.status === "suspended" && (
-            <div role="status" className="rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-[13px] text-red-100">
-              <p className="font-semibold">Hash has suspended this account</p>
-              <p className="mt-0.5">{organizer.review_note || "Contact Hash support."}</p>
-              <p className="mt-0.5 text-red-100/80">You can still see everything, cancel tournaments and mark prizes as paid.</p>
-            </div>
-          )}
-          {children}
-        </main>
+        </aside>
+
+        <div className="min-w-0">
+          <header className="no-print sticky top-0 z-30 flex items-center gap-2.5 bg-rail px-4 py-2 text-white lg:hidden">
+            <Link href="/" aria-label="Tournaments"><Image src="/hash_for_gamer_logo.png" alt="" width={32} height={32} className="rounded-md" /></Link>
+            <span className="narrow min-w-0 truncate text-base font-bold">{organizer.name || "New host"}</span><Badge variant={status.tone}>{status.label}</Badge>
+            <button type="button" aria-label="Sign out" onClick={signOut} className="ml-auto grid h-10 w-10 place-items-center rounded-lg hover:bg-white/10"><LogOut className="h-[18px] w-[18px]" /></button>
+          </header>
+          <main className="mx-auto max-w-[1180px] space-y-5 px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
+            {organizer.status === "suspended" && (
+              <Note tone="danger" title="Hash has suspended this account">
+                {organizer.review_note || "Contact Hash support."} You can still see everything, cancel tournaments and mark prizes as paid.
+              </Note>
+            )}
+            {children}
+          </main>
+        </div>
+
+        {nav.length > 1 && <nav aria-label="Desk" className="no-print safe-bottom fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-card lg:hidden">
+          {nav.map(({ href, short, label, icon: Icon }) => (
+            <Link key={href} href={href} aria-label={label} aria-current={on(href) ? "page" : undefined}
+              className={cn("flex min-h-[58px] flex-1 flex-col items-center justify-center gap-0.5 border-t-[3px] text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary", on(href) ? "border-primary text-primary" : "border-transparent text-muted-foreground")}>
+              <Icon className="h-5 w-5" />{short}
+            </Link>
+          ))}
+        </nav>}
       </div>
     </Context.Provider>
   );

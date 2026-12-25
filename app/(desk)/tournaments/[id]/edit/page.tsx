@@ -21,12 +21,12 @@ export default function EditTournament() {
 
   if (error) return <Empty>{error}</Empty>;
   if (!detail) return <div className="py-16"><HashLoader label="Opening tournament…" /></div>;
-  if (!can("manager") || me.organizer.status === "suspended" || detail.event.status === "canceled") return <Empty>You cannot change this tournament.</Empty>;
+  if (!can("run") || me.organizer.status === "suspended" || detail.event.status === "canceled") return <Empty>You cannot change this tournament.</Empty>;
   const back = () => router.push(`/tournaments/${id}`);
   return (
     <>
       <PageHeader title={`Edit ${detail.event.title}`} />
-      <OrganizerTournamentForm initial={hostFormFromEvent(detail.event)} status={detail.event.status === "draft" ? "draft" : "live"} hostStatus={me.organizer.status}
+      <OrganizerTournamentForm initial={hostFormFromEvent(detail.event)} status={detail.event.status === "draft" ? "draft" : "live"}
         hasEntries={detail.registrations.some((r) => r.status !== "canceled")} drawn={detail.matches.length + detail.stages.length > 0} onCancel={back}
         onSave={async (payload) => {
           await hostApi(`/tournaments/${id}`, "PATCH", payload);

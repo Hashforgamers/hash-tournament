@@ -11,13 +11,13 @@ import { cn } from "@/lib/utils";
 
 export function MatchCard({ match: m, onOpen }: { match: TournamentMatch; onOpen?: () => void }) {
   if (m.is_bye) {
-    return <div className="rounded-lg border border-dashed border-border px-3 py-2 text-xs text-muted-foreground"><span className="block text-[13px] font-medium text-foreground">{m.team_a_name || m.team_b_name}</span>No opponent, goes to the next round</div>;
+    return <div className="rounded-lg border border-dashed border-border px-3 py-2 text-xs text-muted-foreground"><span className="block text-sm font-medium text-foreground">{m.team_a_name || m.team_b_name}</span>No opponent, goes to the next round</div>;
   }
   const row = (id: string | null, name: string | null | undefined, score: number | null | undefined) => {
     const won = Boolean(id && m.winner_team_id === id);
     return (
-      <span className={cn("flex items-center justify-between gap-2 px-3 py-1.5 text-[13px]", won ? "font-semibold text-foreground" : m.winner_team_id || !id ? "text-muted-foreground" : "text-foreground")}>
-        <span className="flex min-w-0 items-center gap-1.5">{won && <Check className="h-3.5 w-3.5 shrink-0 text-emerald-300" aria-label="Won" />}<span className="truncate">{name || "To be decided"}</span></span>
+      <span className={cn("flex items-center justify-between gap-2 px-3 py-1.5 text-sm", won ? "font-semibold text-foreground" : m.winner_team_id || !id ? "text-muted-foreground" : "text-foreground")}>
+        <span className="flex min-w-0 items-center gap-1.5">{won && <Check className="h-3.5 w-3.5 shrink-0 text-green-700" aria-label="Won" />}<span className="truncate">{name || "To be decided"}</span></span>
         <span className="tabular-nums">{score ?? ""}</span>
       </span>
     );
@@ -71,11 +71,11 @@ export function ScoreDialog({ match: m, onClose, onSave, onSaved }: {
 
   const side = (id: string, name: string | null | undefined, value: string, set: "a" | "b") => (
     <div className={cn("flex items-center gap-3 rounded-lg border px-3 py-2", winner === id ? "border-primary bg-primary/10" : "border-border")}>
-      <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-[13px] font-medium text-foreground">
+      <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-sm font-medium text-foreground">
         <input type="radio" name="winner" checked={winner === id} onChange={() => setWinner(id)} /><span className="truncate">{name}</span>
       </label>
       <input aria-label={`Score of ${name}`} inputMode="numeric" placeholder="–" value={value} onChange={(e) => score(set, e.target.value)}
-        className="h-[34px] w-16 rounded-lg border border-border bg-card text-center text-[13px] tabular-nums text-foreground focus:outline-none focus:ring-2 focus:ring-primary/60" />
+        className="h-11 sm:h-10 w-16 rounded-lg border border-border bg-card text-center text-sm tabular-nums text-foreground focus:outline-none focus:ring-2 focus:ring-primary" />
     </div>
   );
 
@@ -87,7 +87,7 @@ export function ScoreDialog({ match: m, onClose, onSave, onSaved }: {
           {side(m.team_a_id!, m.team_a_name, a, "a")}
           {side(m.team_b_id!, m.team_b_name, b, "b")}
           <p className="text-xs text-muted-foreground">Scores are optional. For a no-show, pick the team that is here.</p>
-          {error && <p role="alert" className="text-xs font-medium text-red-400">{error}</p>}
+          {error && <p role="alert" className="text-xs font-medium text-red-700">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
             <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save result"}</Button>

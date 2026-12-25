@@ -13,6 +13,7 @@ const form=(values={})=>({...o.emptyHostForm(),title:'Night Raid Cup',start:new 
 test('a complete form is ready to publish, and a fee with a prize is refused',()=>{
  assert.deepEqual(plain(o.hostErrors(form(),now,true,true)),{});
  assert.match(o.hostErrors(form({charge:true,fee:'100',prizes:['5000']}),now,true,true).fee,/free/);
+ assert.equal(o.hostErrors(form({charge:true,fee:'100',prizes:['5000']}),now,true,true,['bgmi']).fee,undefined);
  assert.deepEqual(plain(o.hostErrors(form({charge:true,fee:'100'}),now,true,true)),{});
  assert.equal(o.hostErrors(form({teams:'512'}),now,true,true).teams,undefined);
  assert.ok(o.hostErrors(form({teams:'513'}),now,true,true).teams);
@@ -27,7 +28,8 @@ test('the payload never asks for the cafe fee notice and names the organizer as 
  assert.equal(p.prize_source,'organizer');assert.equal('accept_fee_with_prize' in p,false);
  assert.deepEqual(plain(p.points_system),{placement:[10,6,5,4,3,2,1,1],kill:1});
  assert.equal('points_system' in o.hostPayload(form({format:'single_elimination'})),false);
- assert.equal(o.hostPayload(form({qr:'https://x/qr.png'})).qr_code_url,'');
+ // The QR of a college comes from Hash, and sponsors have their own calls.
+ assert.equal('qr_code_url' in p,false);assert.equal('sponsors' in p,false);
 });
 test('points tables are read from text and must not rise',()=>{
  assert.deepEqual(plain(o.parsePoints({placement:'12 9, 8',kill:'1'})),{placement:[12,9,8],kill:1});
@@ -60,9 +62,11 @@ test('only https links are opened',()=>{
 });
 test('the next step follows the tournament from draft to paid prizes',()=>{
  const event={status:'published',format:'points_table',start_at:new Date(2026,9,2).toISOString()};
- const d=(v={})=>({event:{...event,...v.event},registrations:v.registrations||[],matches:v.matches||[],stages:v.stages||[],standings:[],winners:v.winners||[]});
+ const d=(v={})=>({event:{...event,...v.event},registrations:v.registrations||[],matches:v.matches||[],stages:v.stages||[],standings:[],winners:v.winners||[],disputes:v.disputes||[],platform:v.platform||{fee:0,paid:0,due:0}});
  const team=(status='confirmed')=>({status,payment_status:'pending'});
  assert.equal(o.hostNextStep(d({event:{status:'draft'}}),now).action,'publish');
+ assert.match(o.hostNextStep(d({event:{status:'draft'},platform:{fee:299,paid:0,due:299}}),now).hint,/platform fee/);
+ assert.equal(o.hostNextStep(d({winners:[{prize:{},prize_paid_at:null}],disputes:[{status:'open'}]}),now).tab,'disputes');
  assert.equal(o.hostNextStep(d(),now).tab,'updates');
  assert.match(o.hostNextStep(d({registrations:[team('pending')]}),now).title,/1 team is waiting/);
  assert.equal(o.hostNextStep(d({registrations:[team(),team()]}),now).action,'Draw groups');
@@ -73,4 +77,22 @@ test('the next step follows the tournament from draft to paid prizes',()=>{
  assert.match(o.hostNextStep(d({matches:[{disputes:[{}],winner_team_id:null}],event:{format:'single_elimination'}}),now).title,/needs your decision/);
  assert.match(o.hostNextStep(d({winners:[{prize:{},prize_paid_at:null}]}),now).title,/1 prize to pay/);
  assert.equal(o.hostNextStep(d({winners:[{prize:{},prize_paid_at:'x'}]}),now).title,'All done');
+});
+test('the run sheet has exactly one open step until the prizes are paid',()=>{
+ const states=(v={})=>o.runSheet({event:{status:'published',format:'points_table',capacity_team:20,prize_breakdown:[{rank:1}],...v.event},registrations:v.registrations||[],matches:[],stages:v.stages||[],standings:[],winners:v.winners||[],disputes:[],platform:{due:0}}).map((s)=>`${s.id}:${s.state}`).join(' ');
+ const stage=(results_at)=>[{groups:[{lobbies:[{results_at}]}]}];
+ assert.equal(states({event:{status:'draft'}}),'publish:now entries:later matches:later results:later prizes:later');
+ assert.equal(states(),'publish:done entries:now matches:later results:later prizes:later');
+ assert.equal(states({stages:stage(null)}),'publish:done entries:done matches:now results:later prizes:later');
+ assert.equal(states({stages:stage('x')}),'publish:done entries:done matches:done results:now prizes:later');
+ assert.equal(states({stages:stage('x'),winners:[{prize:{},prize_paid_at:null}]}),'publish:done entries:done matches:done results:done prizes:now');
+ assert.equal(states({stages:stage('x'),winners:[{prize:{},prize_paid_at:'x'}]}),'publish:done entries:done matches:done results:done prizes:done');
+ assert.equal(states({event:{status:'canceled'}}).includes('now'),false);
+});
+test('the platform fee follows the size and the kind of entry',()=>{
+ const rules={platform_fees:[{teams:16,free:0,paid:499},{teams:32,free:299,paid:999},{teams:512,free:1999,paid:6999}]};
+ assert.equal(o.platformFee(rules,16,false),0);assert.equal(o.platformFee(rules,17,true),999);assert.equal(o.platformFee(rules,900,false),1999);
+});
+test('the UPI link carries the account of the college and nothing breaks out of it',()=>{
+ assert.equal(o.upiLink({name:'A & B College',upi:'fees@bank'},250,'Owls 1A2B'),'upi://pay?pa=fees%40bank&pn=A%20%26%20B%20College&am=250.00&cu=INR&tn=Owls%201A2B');
 });

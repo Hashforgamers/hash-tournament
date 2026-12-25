@@ -3,14 +3,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ExternalLink, Megaphone, MoreHorizontal, Pencil, Swords, Trophy, Users } from "lucide-react";
+import { ExternalLink, MoreHorizontal, Pencil, ScanLine } from "lucide-react";
 import { confirmDialog } from "@/components/confirm-dialog";
+import { DisputesPanel } from "@/components/disputes";
 import { GroupsPanel } from "@/components/groups";
 import { KnockoutPanel } from "@/components/knockout";
 import { PrizesPanel } from "@/components/prizes";
+import { PayFee } from "@/components/pay-fee";
+import { RunSheet } from "@/components/run-sheet";
 import { useHost } from "@/components/shell";
+import { SponsorsPanel } from "@/components/sponsors";
 import { TeamsPanel } from "@/components/teams";
-import { area, caption, problem, useRun } from "@/components/ui";
+import { Empty, area, caption, longTime, problem, useRun } from "@/components/ui";
 import { UpdatesPanel } from "@/components/updates";
 import { PageHeader } from "@/components/page-header";
 import { SectionTabs } from "@/components/section-tabs";
@@ -21,11 +25,11 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { HashLoader } from "@/components/ui/hash-loader";
 import { WEBSITE_URL } from "@/lib/poster-output";
 import { hostApi, type HostDetail } from "@/lib/api";
-import { hostNextStep, type HostTab } from "@/lib/setup";
+import { hostNextStep, runSheet, type HostTab } from "@/lib/setup";
 import { STATUS_LABEL, STATUS_TONE, cupPath, gameLabel, prizeText, rupees } from "@/lib/tournament-setup";
 
 const REFRESH_MS = 20_000;
-const TABS: HostTab[] = ["teams", "play", "results", "updates"];
+const TABS: HostTab[] = ["teams", "play", "results", "disputes", "sponsors", "updates"];
 
 export default function RunTournament() {
   const router = useRouter();
@@ -56,17 +60,17 @@ export default function RunTournament() {
     return () => clearInterval(timer);
   }, [load]);
 
+  if (!can("view")) return <Empty>Your role only opens the gate. <Link className="font-semibold text-primary hover:underline" href={`/tournaments/${id}/gate`}>Open the gate</Link></Empty>;
   if (!detail) {
-    return <div className="flex flex-col items-center gap-3 py-20 text-center">{error ? <><p role="alert" className="text-[13px] text-red-300">{error}</p><Button variant="outline" asChild><Link href="/">Back to tournaments</Link></Button></> : <HashLoader label="Opening tournament…" />}</div>;
+    return <div className="flex flex-col items-center gap-3 py-20 text-center">{error ? <><p role="alert" className="text-sm text-red-700">{error}</p><Button variant="outline" asChild><Link href="/">Back to tournaments</Link></Button></> : <HashLoader label="Opening tournament…" />}</div>;
   }
   const { event, registrations, winners } = detail;
   const active = registrations.filter((r) => r.status !== "canceled");
-  const here = active.filter((r) => r.checked_in_at).length;
   const waiting = active.filter((r) => r.status === "pending").length;
   const points = event.format === "points_table";
   const step = hostNextStep(detail);
   const current = tab || step.tab;
-  const editable = can("manager") && me.organizer.status !== "suspended";
+  const editable = can("run") && me.organizer.status !== "suspended";
   const badge = event.status === "published" && detail.matches.length + detail.stages.length ? "ongoing" : event.status;
   const props = { detail, run, busy, base };
   const publish = async () => {
@@ -76,13 +80,13 @@ export default function RunTournament() {
   return (
     <>
       <PageHeader
-        title={<span className="flex flex-wrap items-center gap-2">{event.title}<Badge variant={STATUS_TONE[badge]}>{STATUS_LABEL[badge]}</Badge>{event.visibility === false && <Badge variant="danger">Hidden by Hash</Badge>}</span>}
-        description={[gameLabel(event.game), new Date(event.start_at).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }),
-          event.venue_type === "venue" ? event.venue : "Online", event.registration_fee ? `${rupees(event.registration_fee)} entry` : "Free entry", event.prize_breakdown?.length ? `1st: ${prizeText(event.prize_breakdown[0])}` : null].filter(Boolean).join(" · ")}
+        title={<span className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="break-words">{event.title}</span><Badge variant={STATUS_TONE[badge]}>{STATUS_LABEL[badge]}</Badge>{event.visibility === false && <Badge variant="danger">Hidden by Hash</Badge>}</span>}
+        description={`${gameLabel(event.game)}, ${longTime(event.start_at)}, ${event.venue_type === "venue" ? event.venue : "online"}. ${event.registration_fee ? `${rupees(event.registration_fee)} entry` : "Free entry"}${event.prize_breakdown?.length ? `, first prize ${prizeText(event.prize_breakdown[0])}` : ""}.`}
         actions={<>
-          {event.status !== "draft" && event.visibility !== false && <Button variant="outline" asChild><a href={`${WEBSITE_URL}${cupPath(id)}`} target="_blank" rel="noopener noreferrer"><ExternalLink />Public page</a></Button>}
+          {can("gate") && ["published", "ongoing"].includes(event.status) && <Button asChild><Link href={`${base}/gate`}><ScanLine />Gate</Link></Button>}
+          {event.status !== "draft" && event.visibility !== false && <Button variant="outline" className="hidden sm:inline-flex" asChild><a href={`${WEBSITE_URL}${cupPath(id)}`} target="_blank" rel="noopener noreferrer"><ExternalLink />Public page</a></Button>}
           {editable && event.status !== "canceled" && <Button variant="outline" asChild><Link href={`/tournaments/${id}/edit`}><Pencil />Edit</Link></Button>}
-          {can("manager") && (
+          {can("run") && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild><Button variant="outline" size="icon" aria-label="More"><MoreHorizontal /></Button></DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -91,36 +95,43 @@ export default function RunTournament() {
                   if (await run("copy", async () => { copy = (await hostApi<{ id: string }>(`${base}/duplicate`, "POST")).id; }, "Copied as a draft")) router.push(`/tournaments/${copy}/edit`);
                 }}>Copy to a new draft</DropdownMenuItem>}
                 {event.status === "draft" && !registrations.length ? (
-                  <DropdownMenuItem className="text-red-300" onSelect={async () => {
+                  <DropdownMenuItem className="text-red-700" onSelect={async () => {
                     if (!(await confirmDialog(`Delete the draft ${event.title}?`))) return;
                     try { await hostApi(base, "DELETE"); router.push("/"); } catch (cause) { setError(problem(cause)); }
                   }}>Delete draft</DropdownMenuItem>
-                ) : event.status !== "canceled" && !winners.length && <DropdownMenuItem className="text-red-300" onSelect={() => setCanceling(true)}>Cancel tournament</DropdownMenuItem>}
+                ) : event.status !== "canceled" && !winners.length && <DropdownMenuItem className="text-red-700" onSelect={() => setCanceling(true)}>Cancel tournament</DropdownMenuItem>}
               </DropdownMenuContent>
             </DropdownMenu>
           )}
         </>} />
 
-      {error && <p role="alert" className="text-xs text-amber-200">{error} The page may be out of date.</p>}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/[0.06] px-4 py-3">
-        <div><p className="text-[13px] font-semibold">{step.title}</p><p className="text-xs text-muted-foreground">{step.action === "publish" && me.organizer.status !== "verified" ? "You can publish it when Hash has verified you." : step.hint}</p></div>
-        {step.action === "publish" ? me.organizer.status === "verified" && can("manager") && <Button disabled={!!busy} onClick={publish}>Publish and open entries</Button>
-          : step.action && step.tab !== current && <Button onClick={() => setTab(step.tab)}>{step.action}</Button>}
-      </div>
+      {error && <p role="alert" className="text-sm font-medium text-amber-900">{error} The page may be out of date.</p>}
+      <RunSheet steps={runSheet(detail)} onOpen={setTab} />
+      <section aria-label="Next step" className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl bg-rail px-4 py-3.5 text-white sm:px-5">
+        <div className="min-w-0 flex-1 basis-64"><h2 className="narrow text-xl font-bold">{step.title}</h2><p className="text-sm text-white/85">{step.hint}</p></div>
+        {step.action === "publish" ? editable && me.organizer.status === "verified" && (detail.platform.due
+          ? can("fees") && <PayFee path={`${base}/platform-fee`} amount={detail.platform.due} label="Pay platform fee" onDone={load} disabled={!!busy} />
+          : <Button variant="go" disabled={!!busy} onClick={publish}>Publish and open entries</Button>)
+          : step.action && step.tab !== current && <Button variant="go" onClick={() => setTab(step.tab)}>{step.action}</Button>}
+      </section>
 
       <SectionTabs<HostTab> label="Tournament" value={current} onChange={setTab} tabs={[
-        { id: "teams", label: "Teams", icon: Users, badge: waiting || active.length, badgeTone: waiting ? "warn" : "default", hint: waiting ? `${waiting} waiting` : undefined },
-        { id: "play", label: points ? "Groups" : "Bracket", icon: Swords, badge: detail.matches.filter((m) => m.disputes.length).length, badgeTone: "warn" },
-        { id: "results", label: "Results and prizes", icon: Trophy },
-        { id: "updates", label: "Share and messages", icon: Megaphone },
-      ]} trailing={<span className="text-xs text-muted-foreground">{active.length}{event.capacity_team ? ` of ${event.capacity_team}` : ""} teams, {here} checked in</span>} />
+        { id: "teams", label: "Teams", badge: waiting || active.length, badgeTone: waiting ? "warn" : "default" },
+        { id: "play", label: points ? "Groups" : "Bracket", badge: detail.matches.filter((m) => m.disputes.length && !m.winner_team_id).length, badgeTone: "warn" },
+        { id: "results", label: "Results and prizes" },
+        { id: "disputes", label: "Disputes", badge: detail.disputes.filter((d) => d.status === "open").length, badgeTone: "warn" },
+        ...(can("sponsors") ? [{ id: "sponsors" as const, label: "Sponsors", badge: detail.sponsors.filter((s) => s.status !== "declined").length }] : []),
+        { id: "updates", label: "Share and messages" },
+      ]} />
 
-      <section className="rounded-xl border border-border bg-muted/10 p-4">
+      <div role="tabpanel">
         {current === "teams" && <TeamsPanel {...props} />}
         {current === "play" && (points ? <GroupsPanel {...props} /> : <KnockoutPanel {...props} />)}
         {current === "results" && <PrizesPanel {...props} />}
+        {current === "disputes" && <DisputesPanel {...props} />}
+        {current === "sponsors" && <SponsorsPanel {...props} />}
         {current === "updates" && <UpdatesPanel {...props} />}
-      </section>
+      </div>
       {canceling && <CancelDialog teams={active.length} paid={event.registration_fee ? active.filter((r) => r.payment_status === "paid").length : 0} onClose={() => setCanceling(false)}
         onCancel={async (reason) => { if (await run("cancel", () => hostApi(`${base}/cancel`, "POST", { reason }), "Tournament canceled")) { setCanceling(false); setTab("teams"); } }} />}
     </>
@@ -135,7 +146,7 @@ function CancelDialog({ teams, paid, onClose, onCancel }: { teams: number; paid:
       <DialogContent className="max-w-md" aria-describedby={undefined}>
         <DialogHeader><DialogTitle>Cancel this tournament?</DialogTitle></DialogHeader>
         <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); setSaving(true); await onCancel(reason); setSaving(false); }}>
-          <p className="text-[13px] text-muted-foreground">{teams ? `${teams} ${teams === 1 ? "team" : "teams"} will be told.` : "No team has entered yet."} You cannot open it again.{paid ? ` ${paid} paid you: return their fee and mark it under Teams.` : ""}</p>
+          <p className="text-sm text-muted-foreground">{teams ? `${teams} ${teams === 1 ? "team" : "teams"} will be told.` : "No team has entered yet."} You cannot open it again.{paid ? ` ${paid} paid you: return their fee and mark it under Teams.` : ""}</p>
           <div><label htmlFor="cancel-reason" className={caption}>Reason the teams see (optional)</label><textarea id="cancel-reason" rows={2} maxLength={500} className={area} value={reason} onChange={(e) => setReason(e.target.value)} /></div>
           <DialogFooter><Button type="button" variant="outline" onClick={onClose}>Keep it</Button><Button type="submit" variant="destructive" disabled={saving}>{saving ? "Canceling…" : "Cancel tournament"}</Button></DialogFooter>
         </form>

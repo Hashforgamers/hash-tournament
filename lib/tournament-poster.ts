@@ -40,7 +40,7 @@ export function renderCupPoster(p: CupPoster): HTMLCanvasElement {
   const ctx = canvas.getContext("2d")!;
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = "#2f5bea";
+  ctx.fillStyle = "#5620cb";
   ctx.fillRect(0, 0, W, 18);
   ctx.textAlign = "center";
 
@@ -62,16 +62,16 @@ export function renderCupPoster(p: CupPoster): HTMLCanvasElement {
     }
   };
 
-  let y = text(p.hostName, 120, 40, 600, "#5c6270");
-  y = text(p.title, y + 60, 104, 800, "#0b0d12", 2);
+  let y = text(p.hostName, 120, 40, 600, "#57536a");
+  y = text(p.title, y + 60, 104, 800, "#1c1730", 2);
   const presenter = p.sponsors.find((s) => s.presenter);
-  if (presenter) y = text(`Presented by ${presenter.name}`, y - 34, 38, 600, "#5c6270") + 40;
-  y = text(p.game, y + 6, 46, 700, "#2f5bea");
-  y = text(p.when, y + 40, 50, 700, "#0b0d12");
-  y = text(p.entry, y + 10, 40, 500, "#0b0d12");
+  if (presenter) y = text(`Presented by ${presenter.name}`, y - 34, 38, 600, "#57536a") + 40;
+  y = text(p.game, y + 6, 46, 700, "#5620cb");
+  y = text(p.when, y + 40, 50, 700, "#1c1730");
+  y = text(p.entry, y + 10, 40, 500, "#1c1730");
   if (p.prizes.length) {
-    y = text("PRIZES", y + 34, 28, 700, "#5c6270") + 16;
-    for (const prize of p.prizes) y = text(prize, y + 14, 44, 700, "#0b0d12");
+    y = text("Prizes", y + 34, 28, 700, "#57536a") + 16;
+    for (const prize of p.prizes) y = text(prize, y + 14, 44, 700, "#1c1730");
   }
   // One row of brands above the footer: a logo when there is one, else the name.
   const row = p.sponsors.length ? 150 : 0;
@@ -83,7 +83,7 @@ export function renderCupPoster(p: CupPoster): HTMLCanvasElement {
         const scale = Math.min(wide / logo.width, high / logo.height);
         ctx.drawImage(logo, center - (logo.width * scale) / 2, top + (high - logo.height * scale) / 2, logo.width * scale, logo.height * scale);
       } else {
-        ctx.fillStyle = "#0b0d12";
+        ctx.fillStyle = "#1c1730";
         ctx.font = `700 30px ${FONT}`;
         ctx.fillText(name, center, top + high / 2 + 10, wide);
       }
@@ -91,8 +91,8 @@ export function renderCupPoster(p: CupPoster): HTMLCanvasElement {
   }
   const qr = Math.min(620, H - y - 250 - row);
   drawQr(ctx, encodeQr(p.qrUrl, "Q"), (W - qr) / 2, y + 10, qr);
-  text("Scan to enter your team", y + qr + 50, 42, 700, "#0b0d12");
-  text(printableUrl(p.url), H - 110, 28, 500, "#5c6270");
-  text("Powered by Hash for Gamers", H - 60, 24, 500, "#5c6270");
+  text("Scan to enter your team", y + qr + 50, 42, 700, "#1c1730");
+  text(printableUrl(p.url), H - 110, 28, 500, "#57536a");
+  text("Powered by Hash for Gamers", H - 60, 24, 500, "#57536a");
   return canvas;
 }

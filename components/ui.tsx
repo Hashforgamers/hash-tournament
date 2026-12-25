@@ -5,10 +5,10 @@ import { toast } from "sonner";
 import { FieldError, invalidProps } from "@/components/ui/field-error";
 import { cn } from "@/lib/utils";
 
-export const input = "h-[34px] w-full rounded-lg border border-border bg-card px-3 text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/60 disabled:opacity-60";
-export const area = "w-full rounded-lg border border-border bg-card px-3 py-2 text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/60";
-export const caption = "mb-1 block text-xs font-medium text-muted-foreground";
-export const panel = "rounded-xl border border-border bg-muted/10 p-4";
+export const input = "h-11 w-full min-w-0 rounded-lg border border-border bg-card px-3 text-base text-foreground placeholder:text-muted-foreground/70 hover:border-foreground/30 focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-muted/60 disabled:opacity-70 aria-[invalid=true]:border-red-600 sm:h-10 sm:text-sm";
+export const area = "w-full rounded-lg border border-border bg-card px-3 py-2 text-base text-foreground placeholder:text-muted-foreground/70 hover:border-foreground/30 focus:outline-none focus:ring-2 focus:ring-primary disabled:bg-muted/60 aria-[invalid=true]:border-red-600 sm:text-sm";
+export const caption = "mb-1 block text-sm font-semibold text-foreground";
+export const panel = "rounded-xl border border-border bg-card p-4 sm:p-5";
 
 export const shortTime = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 export const place = (n: number) => `${n}${n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"}`;
@@ -30,16 +30,36 @@ export function Field({ id, label, hint, error, className, children }: {
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-lg border border-dashed border-border px-4 py-10 text-center text-[13px] text-muted-foreground">{children}</p>;
+  return <p className="rounded-xl border border-dashed border-foreground/20 px-4 py-10 text-center text-sm text-muted-foreground">{children}</p>;
 }
 
 /** One choice out of a few. */
 export function Pill({ on, className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { on: boolean }) {
   return (
     <button type="button" aria-pressed={on} {...props}
-      className={cn("min-h-9 rounded-lg border px-3 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:cursor-not-allowed disabled:opacity-40",
-        on ? "border-primary bg-primary/15 text-foreground" : "border-border bg-card text-foreground/80 hover:border-primary/50 hover:text-foreground", className)} />
+      className={cn("min-h-11 rounded-lg border px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-10",
+        on ? "border-primary bg-primary text-white" : "border-border bg-card text-foreground hover:border-foreground/40", className)} />
   );
+}
+
+const NOTE = { info: "border-primary/25 bg-primary/5", warning: "border-amber-300 bg-amber-50", danger: "border-red-300 bg-red-50", success: "border-green-300 bg-green-50" };
+
+/** A message that belongs to the page, not to one field. */
+export function Note({ tone = "info", title, className, children, action }: { tone?: keyof typeof NOTE; title?: React.ReactNode; className?: string; children?: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <div role="status" className={cn("flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm", NOTE[tone], className)}>
+      <div className="min-w-0 flex-1 basis-60 break-words">{title && <p className="font-semibold">{title}</p>}{children}</div>
+      {action}
+    </div>
+  );
+}
+
+export const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+export const longTime = (iso: string) => new Date(iso).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+
+/** Copies text and says so. */
+export async function copy(text: string, what = "Link") {
+  try { await navigator.clipboard.writeText(text); toast.success(`${what} copied`); } catch { toast.error("Your browser did not allow copying. Select the text and copy it."); }
 }
 
 /** Runs a write, shows its error as a toast, then reloads. Resolves to false when it failed. */

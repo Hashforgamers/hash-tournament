@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { confirmDialog } from "@/components/confirm-dialog";
 import { useHost } from "@/components/shell";
-import { Field, input, panel, problem, shortTime, useRun } from "@/components/ui";
+import { Empty, Field, input, panel, problem, shortTime, useRun } from "@/components/ui";
 import { ActivityList } from "@/components/updates";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -16,9 +16,11 @@ import { clearHostToken, errorField, hostApi, type Activity, type HostMember, ty
 import { cn } from "@/lib/utils";
 
 const ROLES: [HostRole, string, string][] = [
-  ["owner", "Owner", "Everything, also the team and the organization details."],
-  ["manager", "Manager", "Tournaments, entries, results, prizes and messages."],
-  ["referee", "Referee", "Check-in, rooms and match results."],
+  ["owner", "Owner", "Everything, also the team, verification and payment details of winners."],
+  ["manager", "Manager", "Runs tournaments: entries, draw, results, disputes, sponsors and fees."],
+  ["referee", "Referee", "Check-in, rooms, match results and disputes."],
+  ["gate", "Gate", "Only scans passes at the entrance. Sees no phone numbers and no money."],
+  ["finance", "Finance", "Entry fees, prizes, sponsors and fees to Hash. Cannot change matches."],
 ];
 
 export default function TeamPage() {
@@ -51,25 +53,27 @@ export default function TeamPage() {
     else setForm({ email: "", name: "", role: "referee" });
   };
 
-  if (!team) return <div className="py-16 text-center">{errors.form ? <p role="alert" className="text-[13px] text-red-300">{errors.form}</p> : <HashLoader label="Loading team…" />}</div>;
+  if (!can("view")) return <Empty>Your role only opens the gate.</Empty>;
+  if (!team) return <div className="py-16 text-center">{errors.form ? <p role="alert" className="text-sm text-red-700">{errors.form}</p> : <HashLoader label="Loading team…" />}</div>;
   return (
     <>
-      <PageHeader title="Team" count={team.length} description="Everyone signs in with their own email, so you see who did what." />
+      <PageHeader title="Team and roles" description="Everyone signs in with their own email on their own phone, tablet or laptop. You see who did what." />
       {owner && (
         <form onSubmit={add} className={`${panel} grid items-start gap-3 sm:grid-cols-[1.4fr_1fr_1fr_auto]`}>
           <Field id="m-email" label="Email" error={errors.email}>{(p) => <input {...p} type="email" className={input} maxLength={254} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />}</Field>
           <Field id="m-name" label="Name" error={errors.name}>{(p) => <input {...p} className={input} maxLength={120} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />}</Field>
           <Field id="m-role" label="Role" error={errors.role}>{(p) => <select {...p} className={input} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as HostRole })}>{ROLES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select>}</Field>
-          <Button type="submit" className="sm:mt-5" disabled={!!busy || !form.email.trim()}><Plus />Invite</Button>
-          <p className="text-xs text-muted-foreground sm:col-span-4">{ROLES.find(([id]) => id === form.role)![2]}</p>
+          <Button type="submit" className="sm:mt-[27px]" disabled={!!busy || !form.email.trim()}><Plus />Invite</Button>
+          <p className="text-sm text-muted-foreground sm:col-span-4">{ROLES.find(([id]) => id === form.role)![2]}</p>
         </form>
       )}
-      <ul className="divide-y divide-border rounded-xl border border-border">
+      <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
         {team.map((m) => (
           <li key={m.id} className="flex items-center gap-3 px-4 py-2.5">
             <span className="min-w-0 flex-1 break-words">
-              <span className="block text-[13px] font-semibold">{m.name || m.email}{m.id === me.member.id && <span className="font-normal text-muted-foreground"> (you)</span>}</span>
-              <span className="text-xs text-muted-foreground">{m.name ? `${m.email} · ` : ""}{m.last_login_at ? `last here ${shortTime(m.last_login_at)}` : "has not signed in yet"}</span>
+              <span className="block text-sm font-semibold">{m.name || m.email}{m.id === me.member.id && <span className="font-normal text-muted-foreground"> (you)</span>}</span>
+              {m.name && <span className="block truncate text-xs text-muted-foreground" title={m.email}>{m.email}</span>}
+              <span className="block text-xs text-muted-foreground">{m.last_login_at ? `Last here ${shortTime(m.last_login_at)}` : "Has not signed in yet"}</span>
             </span>
             {owner ? <select aria-label={`Role of ${m.name || m.email}`} className={cn(input, "w-32")} value={m.role} disabled={!!busy}
               onChange={(e) => run(`role-${m.id}`, () => hostApi(`/team/${m.id}`, "PATCH", { role: e.target.value }), "Role changed")}>{ROLES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select>
@@ -79,15 +83,19 @@ export default function TeamPage() {
           </li>
         ))}
       </ul>
-      <div className="flex justify-end">
+      <section className={panel}>
+        <h2 className="text-lg font-bold">What each role can do</h2>
+        <dl className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">{ROLES.map(([id, label, text]) => <div key={id}><dt className="font-semibold">{label}</dt><dd className="text-sm text-muted-foreground">{text}</dd></div>)}</dl>
+      </section>
+      <div>
         <Button type="button" size="sm" variant="outline" disabled={!!busy} onClick={async () => {
           if (!(await confirmDialog("Sign out on every phone and computer where you are signed in?"))) return;
           if (await run("out", () => hostApi("/auth/sign-out-everywhere", "POST"))) { clearHostToken(); router.replace("/login"); }
         }}><LogOut />Sign me out everywhere</Button>
       </div>
       {log.length > 0 && (
-        <section>
-          <h2 className="text-[13px] font-semibold">Latest changes</h2>
+        <section className={panel}>
+          <h2 className="text-lg font-bold">Latest changes</h2>
           <ActivityList rows={log} />
         </section>
       )}

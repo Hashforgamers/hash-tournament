@@ -8,7 +8,7 @@ import { problem } from "./ui";
 
 /** A picture that uploads as soon as it is picked. */
 export function ImagePick({ kind, label, value, disabled, className, onChange }: {
-  kind: "banner" | "logo" | "qr"; label: string; value: string; disabled?: boolean; className?: string; onChange: (url: string, publicId: string) => void;
+  kind: "banner" | "logo"; label: string; value: string; disabled?: boolean; className?: string; onChange: (url: string, publicId: string) => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -31,7 +31,7 @@ export function ImagePick({ kind, label, value, disabled, className, onChange }:
         </label>
         {value && !disabled && !busy && <button type="button" aria-label={`Remove ${label.toLowerCase()}`} onClick={() => onChange("", "")} className="absolute -right-2 -top-2 rounded-full border border-border bg-background p-1 text-muted-foreground hover:text-foreground"><X className="h-3 w-3" /></button>}
       </div>
-      {error && <p role="alert" className="mt-1 max-w-[220px] text-xs font-medium text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-1 max-w-[220px] text-xs font-medium text-red-700">{error}</p>}
     </div>
   );
 }

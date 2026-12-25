@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { Copy, Download, ExternalLink, FileText, Printer, Share2 } from "lucide-react";
 import { toast } from "sonner";
+import { input } from "@/components/ui";
 import { Button } from "@/components/ui/button";
 import {
   QR_SOURCE, SHARE_SOURCE, WEBSITE_URL, canvasToPdfBlob, canvasToPngBlob, downloadBlob, fileSafeName, printCanvas, renderQrCanvas,
@@ -17,7 +18,7 @@ export function ShareTab({ event, host }: { event: EventItem; host: string }) {
   const shareUrl = `${url}?${new URLSearchParams(SHARE_SOURCE)}`;
   const qrUrl = `${url}?${new URLSearchParams(QR_SOURCE)}`;
   const qr = useMemo(() => encodeQr(qrUrl, "Q"), [qrUrl]);
-  if (event.status === "draft") return <p className="py-10 text-center text-[13px] text-muted-foreground">Publish the tournament to get its link, QR and poster.</p>;
+  if (event.status === "draft") return <p className="py-10 text-center text-sm text-muted-foreground">Publish the tournament to get its link, QR and poster.</p>;
 
   const when = new Date(event.start_at).toLocaleString("en-IN", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
   const solo = (event.max_team_size || 1) === 1;
@@ -37,9 +38,9 @@ export function ShareTab({ event, host }: { event: EventItem; host: string }) {
     <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_240px]">
       <div className="space-y-4">
         <div>
-          <label htmlFor="cup-url" className="mb-1 block text-xs font-medium text-muted-foreground">Link for players</label>
+          <label htmlFor="cup-url" className="mb-1 block text-sm font-semibold">Link for players</label>
           <div className="flex flex-wrap gap-2">
-            <input id="cup-url" readOnly value={url} onFocus={(e) => e.currentTarget.select()} className="h-[34px] min-w-[220px] flex-1 rounded-lg border border-border bg-card px-3 text-[13px] text-foreground" />
+            <input id="cup-url" readOnly value={url} onFocus={(e) => e.currentTarget.select()} className={`${input} flex-1 basis-56`} />
             <Button type="button" variant="outline" onClick={guard(async () => { await navigator.clipboard.writeText(shareUrl); toast.success("Link copied"); })}><Copy />Copy</Button>
             <Button type="button" variant="outline" asChild><a href={url} target="_blank" rel="noopener noreferrer"><ExternalLink />Open</a></Button>
           </div>

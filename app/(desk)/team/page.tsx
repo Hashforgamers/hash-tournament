@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { LogOut, Plus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { confirmDialog } from "@/components/confirm-dialog";
 import { useHost } from "@/components/shell";
 import { Field, input, panel, problem, shortTime, useRun } from "@/components/ui";
@@ -41,7 +42,10 @@ export default function TeamPage() {
     let failed: unknown;
     setErrors({});
     await run("add", async () => {
-      try { await hostApi("/team", "POST", form); } catch (cause) { failed = cause; }
+      try {
+        const added = await hostApi<{ email_sent?: boolean }>("/team", "POST", form);
+        if (added.email_sent === false) toast.warning("Added, but the email could not be sent. Tell them to sign in here with this email address.");
+      } catch (cause) { failed = cause; }
     });
     if (failed) setErrors({ [errorField(failed) || "email"]: problem(failed) });
     else setForm({ email: "", name: "", role: "referee" });

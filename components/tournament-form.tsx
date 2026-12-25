@@ -28,6 +28,7 @@ export function OrganizerTournamentForm({ initial, status, hasEntries = false, d
   const [server, setServer] = useState<HostErrors>({});
   const [error, setError] = useState("");
   const [saving, setSaving] = useState<string | null>(null);
+  const [otherSize, setOtherSize] = useState(!TEAM_SIZES.some(([n]) => n === initial.teamSize));
   const publishing = checked === "published" || status === "live";
   const errors: HostErrors = { ...(checked ? hostErrors(form, new Date(), status === "new", publishing, rules.esports) : {}), ...server };
 
@@ -58,6 +59,7 @@ export function OrganizerTournamentForm({ initial, status, hasEntries = false, d
     </Field>
   );
   const pickGame = (slug: string) => {
+    if (!hasEntries) setOtherSize(false);
     const game = GAMES.find((g) => g.slug === slug), points = defaultPoints(slug);
     patch({ game: slug, ...(game && !hasEntries ? { teamSize: String(game.teamSize) } : {}), ...(game && !drawn ? { format: game.format, placement: points.placement.join(", "), kill: String(points.kill) } : {}) });
   };
@@ -110,8 +112,9 @@ export function OrganizerTournamentForm({ initial, status, hasEntries = false, d
           <div>
             <span className={caption}>Team size</span>
             <div className="flex flex-wrap items-center gap-2">
-              {TEAM_SIZES.map(([n, label]) => <Pill key={n} on={form.teamSize === n} disabled={hasEntries} onClick={() => patch({ teamSize: n })}>{label}</Pill>)}
-              <input aria-label="Players in a team" type="number" min={1} max={20} className={cn(input, "w-20")} disabled={hasEntries} value={form.teamSize} onChange={(e) => patch({ teamSize: e.target.value })} {...invalidProps(errors.teamSize, "t-teamSize-error")} />
+              {TEAM_SIZES.map(([n, label]) => <Pill key={n} on={!otherSize && form.teamSize === n} disabled={hasEntries} onClick={() => { setOtherSize(false); patch({ teamSize: n }); }}>{label}</Pill>)}
+              <Pill on={otherSize} disabled={hasEntries} onClick={() => setOtherSize(true)}>Other size</Pill>
+              {otherSize && <input aria-label="Players in a team" type="number" min={1} max={20} className={cn(input, "w-20")} disabled={hasEntries} value={form.teamSize} onChange={(e) => patch({ teamSize: e.target.value })} {...invalidProps(errors.teamSize, "t-teamSize-error")} />}
             </div>
             <FieldError id="t-teamSize-error" message={errors.teamSize} className="mt-1" />
             {hasEntries && <p className="mt-1 text-xs text-muted-foreground">Teams have entered, so the team size and the fee can no longer change.</p>}
@@ -126,7 +129,7 @@ export function OrganizerTournamentForm({ initial, status, hasEntries = false, d
           <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
             <Field id="t-placement" label="Points from first place down" error={errors.placement}>
               {(props) => <><input {...props} className={input} value={form.placement} onChange={(e) => patch({ placement: e.target.value })} />
-                <span className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">Official tables: {POINT_PRESETS.map((p) => <button key={p.id} type="button" className="font-medium text-primary hover:underline" onClick={() => patch({ placement: p.system.placement.join(", "), kill: String(p.system.kill) })}>{p.label}</button>)}</span></>}
+                <span className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">Official tables: {POINT_PRESETS.map((p) => <button key={p.id} type="button" className="min-h-9 font-medium text-primary hover:underline" onClick={() => patch({ placement: p.system.placement.join(", "), kill: String(p.system.kill) })}>{p.label}</button>)}</span></>}
             </Field>
             {text("kill", "Points for a kill", { inputMode: "decimal" })}
           </div>
@@ -206,11 +209,11 @@ export function OrganizerTournamentForm({ initial, status, hasEntries = false, d
 
       <div className="sticky bottom-[58px] z-20 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-card px-4 py-3 sm:-mx-6 sm:px-6 lg:bottom-0 lg:-mx-8 lg:px-8">
         {error ? <p role="alert" className="mr-auto text-sm font-medium text-red-300">{error}</p>
-          : fee > 0 && <p className="mr-auto text-sm">Platform fee for this size: <strong>{rupees(fee)}</strong>. You pay it after you save the draft. {can("fees") && <Link href="/billing" target="_blank" className="font-semibold text-primary hover:underline">All fees</Link>}</p>}
-        <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>
+          : fee > 0 && <p className="mr-auto text-sm">Platform fee<span className="hidden sm:inline"> for this size</span>: <strong>{rupees(fee)}</strong><span className="hidden sm:inline">. You pay it after you save the draft.</span> {can("fees") && <Link href="/billing" target="_blank" className="hidden font-semibold sm:inline text-primary hover:underline">All fees</Link>}</p>}
+        <Button type="button" variant="ghost" className="hidden sm:inline-flex" onClick={onCancel}>Cancel</Button>
         {status === "live" ? <Button type="submit" disabled={!!saving}>{saving ? "Saving…" : "Save"}</Button> : <>
           <Button type="button" variant={mayPublish && !fee ? "outline" : "default"} disabled={!!saving} onClick={() => save("draft")}>{saving === "draft" ? "Saving…" : "Save draft"}</Button>
-          {mayPublish && !fee && <Button type="submit" disabled={!!saving}>{saving === "published" ? "Publishing…" : "Publish and open entries"}</Button>}
+          {mayPublish && !fee && <Button type="submit" disabled={!!saving}>{saving === "published" ? "Publishing…" : <span>Publish<span className="hidden sm:inline"> and open entries</span></span>}</Button>}
         </>}
       </div>
     </form>

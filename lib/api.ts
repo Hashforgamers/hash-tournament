@@ -1,3 +1,4 @@
+import { trackStep } from "@/lib/analytics";
 import { ApiError, httpJson } from "@/lib/http";
 import type { EventItem, PrizeRow, Registration, Standing, TournamentMatch } from "@/lib/types";
 
@@ -112,13 +113,15 @@ export const errorField = (error: unknown) => (error instanceof ApiError ? (erro
 
 export async function hostApi<T = { ok: boolean }>(path: string, method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE" = "GET", body?: unknown): Promise<T> {
   try {
-    return await httpJson<T>(BASE + path, {
+    const answer = await httpJson<T>(BASE + path, {
       method,
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${hostToken()}` },
       body: body === undefined ? undefined : JSON.stringify(body),
       timeoutMs: 30_000, // the first call may wake the server
       retries: method === "GET" ? 1 : 0,
     });
+    trackStep(method, path, body);
+    return answer;
   } catch (error) {
     if (errorCode(error) === "signed_out") {
       clearHostToken();

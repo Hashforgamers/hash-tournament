@@ -63,7 +63,7 @@ export default function RunTournament() {
 
   if (!can("view")) return <Empty>Your role only opens the gate. <Link className="font-semibold text-primary hover:underline" href={`/tournaments/${id}/gate`}>Open the gate</Link></Empty>;
   if (!detail) {
-    return <div className="flex flex-col items-center gap-3 py-20 text-center">{error ? <><p role="alert" className="text-sm text-red-300">{error}</p><Button variant="outline" asChild><Link href="/">Back to tournaments</Link></Button></> : <HashLoader label="Opening tournament…" />}</div>;
+    return <div className="flex flex-col items-center gap-3 py-20 text-center">{error ? <><h1 className="font-display text-2xl">This tournament could not open</h1><p role="alert" className="text-sm text-red-300">{error}</p><Button variant="outline" asChild><Link href="/">Back to tournaments</Link></Button></> : <HashLoader label="Opening tournament…" />}</div>;
   }
   const { event, registrations, winners } = detail;
   const active = registrations.filter((r) => r.status !== "canceled");
@@ -86,12 +86,13 @@ export default function RunTournament() {
         description={`${gameLabel(event.game)}, ${longTime(event.start_at)}, ${event.venue_type === "venue" ? event.venue : "online"}. ${event.registration_fee ? `${rupees(event.registration_fee)} entry` : "Free entry"}${event.prize_breakdown?.length ? `, first prize ${prizeText(event.prize_breakdown[0])}` : ""}.`}
         actions={<>
           {can("gate") && ["published", "ongoing"].includes(event.status) && <Button asChild><Link href={`${base}/gate`}><ScanLine />Gate</Link></Button>}
-          {event.status !== "draft" && event.visibility !== false && <Button variant="outline" className="hidden sm:inline-flex" asChild><a href={`${WEBSITE_URL}${cupPath(id)}`} target="_blank" rel="noopener noreferrer"><ExternalLink />Public page</a></Button>}
+          {event.status !== "draft" && event.visibility !== false && <Button variant="outline" className={can("run") ? "hidden sm:inline-flex" : undefined} asChild><a href={`${WEBSITE_URL}${cupPath(id)}`} target="_blank" rel="noopener noreferrer"><ExternalLink />Public page</a></Button>}
           {editable && event.status !== "canceled" && <Button variant="outline" asChild><Link href={`/tournaments/${id}/edit`}><Pencil />Edit</Link></Button>}
           {can("run") && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild><Button variant="outline" size="icon" aria-label="More"><MoreHorizontal /></Button></DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                {event.status !== "draft" && event.visibility !== false && <DropdownMenuItem className="sm:hidden" asChild><a href={`${WEBSITE_URL}${cupPath(id)}`} target="_blank" rel="noopener noreferrer">Open the public page</a></DropdownMenuItem>}
                 {editable && <DropdownMenuItem onSelect={async () => {
                   let copy = "";
                   if (await run("copy", async () => { copy = (await hostApi<{ id: string }>(`${base}/duplicate`, "POST")).id; }, "Copied as a draft")) router.push(`/tournaments/${copy}/edit`);

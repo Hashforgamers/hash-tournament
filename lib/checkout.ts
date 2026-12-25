@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { hostApi } from "@/lib/api";
 
 const SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
@@ -21,6 +22,9 @@ function load() {
 /** Pays a fee to Hash. Resolves to false when the person closed the window without paying. */
 export async function payHash(orderPath: string, email: string): Promise<boolean> {
   const [order] = await Promise.all([hostApi<Order>(orderPath, "POST"), load()]);
+  const fee = orderPath.startsWith("/verification") ? "verification_fee" : "platform_fee";
+  const sale = { currency: order.currency, value: order.amount / 100, items: [{ item_id: fee, item_name: fee, item_category: "host_fee", price: order.amount / 100, quantity: 1 }] };
+  track("begin_checkout", sale);
   const paid = await new Promise<Paid | null>((resolve) => {
     new window.Razorpay!({
       key: order.key, order_id: order.order_id, amount: order.amount, currency: order.currency, name: order.name, description: order.description,
@@ -29,5 +33,6 @@ export async function payHash(orderPath: string, email: string): Promise<boolean
   });
   if (!paid) return false;
   await hostApi("/payments/confirm", "POST", { order_id: paid.razorpay_order_id, payment_id: paid.razorpay_payment_id, signature: paid.razorpay_signature });
+  track("purchase", { ...sale, transaction_id: paid.razorpay_payment_id });
   return true;
 }

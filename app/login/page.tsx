@@ -118,10 +118,10 @@ export default function Login() {
             <p className="mt-3">Entry fees, sponsor money and prizes never pass through Hash. The host collects, pays and answers for them.</p>
           </div>
         </section>
-        <footer className="flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-5 text-sm">
-          <Link className="font-semibold text-primary hover:underline" href="/terms">Host terms</Link><Link className="font-semibold text-primary hover:underline" href="/terms#college">College terms</Link>
-          <a className="font-semibold text-primary hover:underline" href={`${WEBSITE_URL}/tournaments`}>Tournaments to play</a>
-          <a className="font-semibold text-primary hover:underline" href="https://dashboard.hashforgamers.com/login">Gaming cafe sign-in</a>
+        <footer className="flex flex-wrap gap-x-6 gap-y-1 border-t border-border pt-5 text-sm">
+          <Link className="inline-flex min-h-9 items-center font-semibold text-primary hover:underline" href="/terms">Host terms</Link><Link className="inline-flex min-h-9 items-center font-semibold text-primary hover:underline" href="/terms#college">College terms</Link>
+          <a className="inline-flex min-h-9 items-center font-semibold text-primary hover:underline" href={`${WEBSITE_URL}/tournaments`}>Tournaments to play</a>
+          <a className="inline-flex min-h-9 items-center font-semibold text-primary hover:underline" href="https://dashboard.hashforgamers.com/login">Gaming cafe sign-in</a>
         </footer>
       </main>
     </div>

@@ -8,7 +8,7 @@ import { AccountText } from "@/components/account";
 import { PageHeader } from "@/components/page-header";
 import { PayFee } from "@/components/pay-fee";
 import { STATUS, useHost } from "@/components/shell";
-import { Empty, Field, Note, day, input, panel, problem, shortTime } from "@/components/ui";
+import { Empty, Field, Note, day, input, problem, shortTime } from "@/components/ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field-error";
@@ -27,9 +27,12 @@ const IDS = [["driving_licence", "Driving licence"], ["passport", "Passport"], [
 
 function Step({ n, title, done, children }: { n: number; title: string; done: boolean; children: React.ReactNode }) {
   return (
-    <li className={cn(panel, "grid gap-x-4 gap-y-3 sm:grid-cols-[40px_minmax(0,1fr)]")}>
-      <span aria-hidden className={cn("grid h-10 w-10 place-items-center rounded-full text-lg font-bold", done ? "bg-go text-foreground" : "bg-primary/10 text-primary")}>{done ? <Check className="h-5 w-5" /> : n}</span>
-      <div className="min-w-0 space-y-3"><h2 className="text-lg font-bold sm:pt-1.5">{title}{done && <span className="sr-only"> (done)</span>}</h2>{children}</div>
+    <li className="grid gap-x-10 gap-y-4 border-t border-border py-7 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="flex items-start gap-3.5">
+      <span aria-hidden className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full font-bold", done ? "bg-go text-foreground" : "bg-primary/10 text-primary")}>{done ? <Check className="h-5 w-5" /> : n}</span>
+      <h2 className="pt-1.5 text-lg font-bold leading-snug">{title}{done && <span className="sr-only"> (done)</span>}</h2>
+      </div>
+      <div className="min-w-0 space-y-4 lg:pt-1.5">{children}</div>
     </li>
   );
 }
@@ -53,6 +56,9 @@ export default function VerificationPage() {
   const changed = async (next: Verification) => { setData(next); await reload(); };
   const doc = (kind: DocumentKind) => data.documents.find((d) => d.kind === kind);
   const has = (kind: DocumentKind) => Boolean(doc(kind)) && doc(kind)!.status !== "rejected";
+  // Hash verified some hosts before it asked for documents and a fee. Nothing is missing for them.
+  const verified = organizer.status === "verified";
+  const early = verified && !data.fee_paid_at && !data.needed.some(has);
   let n = 0;
 
   return (
@@ -61,29 +67,29 @@ export default function VerificationPage() {
         description={open ? "Hash checks every host. You can create tournaments after that." : undefined} />
       {organizer.status === "rejected" && organizer.review_note && <Note tone="warning" title="Hash asked for changes">{organizer.review_note}</Note>}
       {organizer.status === "submitted" && <Note title="Hash is checking your application">You get an email with the answer.</Note>}
-      {organizer.status === "verified" && <Note tone="success" title={`${organizer.name} is verified`}>Players see the verified badge on your page and on every tournament.</Note>}
+      {verified && <Note tone="success" title={`${organizer.name} is verified`}>Players see the verified badge on your page and on every tournament.{early && " Hash checked you before it asked for documents and a fee, so you do not have to send or pay anything."}</Note>}
 
-      <ol className="space-y-3">
-        <Step n={++n} title="Who you are" done={!gaps.length}>
-          {gaps.length ? <><p className="text-sm">Still missing: {gaps.map((key) => PROFILE_MISSING[key]).join(", ")}.</p><Button asChild><Link href="/profile">Fill in your details</Link></Button></>
+      <ol>
+        <Step n={++n} title="Who you are" done={verified || !gaps.length}>
+          {gaps.length ? <><p className="text-sm">{verified ? "Your public page would look better with" : "Still missing"}: {gaps.map((key) => PROFILE_MISSING[key]).join(", ")}.</p><Button asChild variant={verified ? "outline" : "default"}><Link href="/profile">{verified ? "Add them" : "Fill in your details"}</Link></Button></>
             : <p className="text-sm">{organizer.name}, {organizer.city}. {open && <Link href="/profile" className="font-semibold text-primary hover:underline">Change details</Link>}</p>}
         </Step>
 
-        <Step n={++n} title="Documents" done={data.needed.every(has)}>
+        {!early && <Step n={++n} title="Documents" done={data.needed.every(has)}>
           <p className="max-w-2xl text-sm text-muted-foreground">Hash staff look at them once and then delete the files. Players never see them.</p>
-          <div className="grid gap-3 xl:grid-cols-2">{data.needed.map((kind) => <DocumentBox key={kind} kind={kind} doc={doc(kind)} open={open} onChange={changed} />)}</div>
-        </Step>
+          <div className="grid items-start gap-x-10 gap-y-6 md:grid-cols-2 2xl:grid-cols-3">{data.needed.map((kind) => <DocumentBox key={kind} kind={kind} doc={doc(kind)} open={open} onChange={changed} />)}</div>
+        </Step>}
 
-        {college && <Step n={++n} title="Approval from the college" done={Boolean(data.committee.confirmed_at)}><Committee data={data} open={open} onChange={changed} /></Step>}
+        {college && <Step n={++n} title={verified && !data.committee.confirmed_at ? "Approval from the college, only if you want to charge for entry" : "Approval from the college"} done={Boolean(data.committee.confirmed_at)}><Committee data={data} open={open || verified} onChange={changed} /></Step>}
 
-        <Step n={++n} title="Verification fee" done={!data.fee || Boolean(data.fee_paid_at)}>
+        {!early && <Step n={++n} title="Verification fee" done={!data.fee || Boolean(data.fee_paid_at)}>
           {data.fee_paid_at ? <p className="text-sm">Paid on {day(data.fee_paid_at)}. You pay this only once.</p>
             : !data.fee ? <p className="text-sm">You have nothing to pay.</p>
             : <>
               <p className="max-w-2xl text-sm">{rupees(data.fee)} once, GST included. It pays for the check, so it is not returned when Hash cannot verify you.</p>
               {open && <PayFee path="/verification/fee" amount={data.fee} onDone={async () => { await load(); await reload(); }} />}
             </>}
-        </Step>
+        </Step>}
 
         <Step n={++n} title="Terms and application" done={!open}>
           {!open ? <p className="text-sm">{organizer.terms_at ? <>You accepted the <Link href="/terms" className="font-semibold text-primary hover:underline">host terms</Link> on {day(organizer.terms_at)}.</> : "Hash verified this account."}</p> : <>
@@ -127,7 +133,7 @@ function DocumentBox({ kind, doc, open, onChange }: { kind: DocumentKind; doc?: 
     setSaving(false);
   };
   return (
-    <section className="space-y-3 rounded-lg border border-border bg-background/60 p-3.5" aria-label={title}>
+    <section className="space-y-3" aria-label={title}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-bold">{title}</h3>
         {doc ? <Badge variant={doc.status === "accepted" ? "success" : doc.status === "rejected" ? "danger" : "info"}>{doc.status === "accepted" ? "Accepted" : doc.status === "rejected" ? "Send it again" : "Received"}</Badge> : <Badge>Missing</Badge>}

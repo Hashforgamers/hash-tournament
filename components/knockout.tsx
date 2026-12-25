@@ -34,7 +34,7 @@ export function KnockoutPanel({ detail, run, busy, base }: PanelProps) {
     if (event.status === "canceled") return <Empty>This tournament was canceled.</Empty>;
     if (!can("run")) return <Empty>A manager makes the bracket when entries are complete.</Empty>;
     return (
-      <div className="max-w-xl space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5">
+      <div className="space-y-4">
         <div><h3 className="text-lg font-bold">Make the bracket</h3><p className="mt-1 text-sm text-muted-foreground">Do this when entries are complete. After that you cannot add or take out teams, unless you clear it.</p></div>
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={onlyHere} onChange={(e) => setOnlyHere(e.target.checked)} /><span>Only teams that checked in <span className="text-muted-foreground">({here} of {confirmed.length})</span></span></label>
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} /><span>Random draw <span className="text-muted-foreground">(off: in the order they entered)</span></span></label>

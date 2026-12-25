@@ -5,7 +5,7 @@ import { Send } from "lucide-react";
 import { confirmDialog } from "@/components/confirm-dialog";
 import { useHost } from "@/components/shell";
 import type { PanelProps } from "@/components/teams";
-import { area, shortTime } from "@/components/ui";
+import { Section, area, shortTime } from "@/components/ui";
 import { ShareTab } from "@/components/share";
 import { Button } from "@/components/ui/button";
 import type { EventItem } from "@/lib/types";
@@ -23,11 +23,10 @@ export function UpdatesPanel({ detail, run, busy, base }: PanelProps) {
     if (await run("announce", () => hostApi(`${base}/announcements`, "POST", { body: body.trim() }), "Message sent")) setBody("");
   };
   return (
-    <div className="space-y-6">
-      <section><h2 className="mb-3 text-lg font-bold">Share</h2><ShareTab event={event as unknown as EventItem} host={me.organizer.name} /></section>
+    <div className="-mt-5">
+      <Section title="Share" hint="The link, QR and poster for players."><ShareTab event={event as unknown as EventItem} host={me.organizer.name} /></Section>
       {event.status !== "draft" && (
-        <section className="space-y-2">
-          <h2 className="text-lg font-bold">Messages to teams</h2>
+        <Section title="Messages to teams" hint="They also show on the public page.">
           {can("run") && event.status !== "canceled" && (
             <form onSubmit={send} className="space-y-2">
               <textarea aria-label="Message to all teams" rows={2} maxLength={1000} className={area} placeholder="Match 2 starts 15 minutes later" value={body} onChange={(e) => setBody(e.target.value)} />
@@ -35,17 +34,25 @@ export function UpdatesPanel({ detail, run, busy, base }: PanelProps) {
             </form>
           )}
           {announcements.length > 0 ? <ul className="divide-y divide-border rounded-lg border border-border">{announcements.map((a) => <li key={a.id} className="px-3 py-2 text-sm"><p className="whitespace-pre-wrap break-words">{a.body}</p><p className="text-xs text-muted-foreground">{shortTime(a.created_at)}</p></li>)}</ul> : <p className="text-xs text-muted-foreground">Nothing sent yet.</p>}
-        </section>
+        </Section>
       )}
-      {activity.length > 0 && <details className="rounded-lg border border-border px-3 py-2 text-xs text-muted-foreground"><summary className="cursor-pointer">Who changed what ({activity.length})</summary><ActivityList rows={activity} /></details>}
+      {activity.length > 0 && <Section title="Who changed what"><ActivityList rows={activity} /></Section>}
     </div>
   );
 }
 
 export function ActivityList({ rows }: { rows: PanelProps["detail"]["activity"] }) {
+  const [all, setAll] = useState(false);
   return (
-    <ul className="mt-2 space-y-1.5 text-xs text-muted-foreground">
-      {rows.map((a) => <li key={a.id}><span className="tabular-nums">{shortTime(a.created_at)}</span> <span className="font-semibold text-foreground">{a.actor}</span>: {a.action}</li>)}
-    </ul>
+    <>
+      <ul className="space-y-2 text-sm">
+        {(all ? rows : rows.slice(0, 12)).map((a) => (
+          <li key={a.id} className="grid gap-x-6 sm:grid-cols-[130px_minmax(0,1fr)] xl:grid-cols-[130px_minmax(0,1fr)_minmax(0,1.6fr)]">
+            <span className="text-xs tabular-nums text-muted-foreground sm:text-sm">{shortTime(a.created_at)}</span><span className="break-words sm:col-start-2 xl:col-start-3 xl:row-start-1">{a.action}</span><span className="break-words text-muted-foreground sm:col-start-2">{a.actor}</span>
+          </li>
+        ))}
+      </ul>
+      {!all && rows.length > 12 && <Button type="button" size="sm" variant="outline" onClick={() => setAll(true)}>Show all {rows.length}</Button>}
+    </>
   );
 }

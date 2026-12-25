@@ -12,7 +12,7 @@ export function SectionTabs<T extends string>({ tabs, value, onChange, label }: 
     if (row && open) row.scrollTo({ left: open.offsetLeft - row.clientWidth / 2 + open.clientWidth / 2 })
   }, [value])
   return (
-    <div ref={list} role="tablist" aria-label={label} className="no-bar relative -mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 sm:mx-0 sm:px-0">
+    <div ref={list} role="tablist" aria-label={label} className="no-bar relative -mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
       {tabs.map(({ id, label: text, badge, badgeTone }) => {
         const active = id === value
         return (

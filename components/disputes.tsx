@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { useHost } from "@/components/shell";
 import type { PanelProps } from "@/components/teams";
-import { Empty, Field, area, panel, shortTime } from "@/components/ui";
+import { Empty, Field, area, shortTime } from "@/components/ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { hostApi, type Dispute } from "@/lib/api";
@@ -16,7 +16,7 @@ export function DisputesPanel({ detail, run, busy, base }: PanelProps) {
   const { can, me } = useHost();
   if (!detail.disputes.length) return <Empty>No disputes. Teams can open one from their entry page until {me.rules.dispute_days} days after the results.</Empty>;
   return (
-    <div className="grid items-start gap-3 lg:grid-cols-2">
+    <div className="grid items-start gap-x-10 gap-y-6 lg:grid-cols-2 2xl:grid-cols-3">
       {detail.disputes.map((d) => (
         <DisputeCard key={d.id} dispute={d} busy={!!busy} canDecide={can("disputes")} onDecide={(decision) => run("dispute", () => hostApi(`${base}/disputes/${d.id}`, "POST", { decision }), "Decision sent to the team")} />
       ))}
@@ -28,7 +28,7 @@ function DisputeCard({ dispute: d, busy, canDecide, onDecide }: { dispute: Dispu
   const [text, setText] = useState("");
   const [label, tone] = STATE[d.status];
   return (
-    <article className={`${panel} space-y-3`}>
+    <article className="space-y-3 border-t border-border pt-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div><h3 className="narrow break-words text-lg font-bold">{d.team}</h3><p className="text-sm text-muted-foreground">{DISPUTE_TOPICS.find(([id]) => id === d.topic)?.[1]}, {shortTime(d.created_at)}</p></div><Badge variant={tone}>{label}</Badge>
       </div>

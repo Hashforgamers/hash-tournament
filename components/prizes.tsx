@@ -6,7 +6,7 @@ import { confirmDialog } from "@/components/confirm-dialog";
 import { AccountText } from "@/components/account";
 import { useHost } from "@/components/shell";
 import type { PanelProps } from "@/components/teams";
-import { Empty, input, place, shortTime } from "@/components/ui";
+import { Empty, input, place, shortTime , rowPad, rows as list } from "@/components/ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -30,10 +30,10 @@ export function PrizesPanel({ detail, run, busy, base }: PanelProps) {
 
   if (winners.length && !editing) {
     return (
-      <div className="max-w-3xl space-y-3">
-        <ol className="space-y-2">
+      <div className="space-y-3">
+        <ol className={cn(list, "-mt-5 border-t-0")}>
           {winners.map((w) => (
-            <li key={w.rank} className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
+            <li key={w.rank} className={cn(rowPad, "flex flex-wrap items-center gap-x-4 gap-y-3 py-3.5")}>
               <Medal className={["text-amber-500", "text-foreground/50", "text-amber-800"][w.rank - 1] || "text-muted-foreground"} />
               <span className="min-w-0 flex-1 basis-48"><span className="narrow block break-words text-xl font-bold">{w.team_name}</span><span className="text-sm text-muted-foreground">{place(w.rank)}{w.prize ? `, ${prizeText(w.prize)}` : ""}{w.prize_reference ? `, reference ${w.prize_reference}` : ""}</span>
                 {w.prize && !w.prize_paid_at && can("money") && <span className="block text-sm">{w.send_to ? <>Send to <AccountText account={w.send_to} /></> : "The team has not said yet where to send it. The link is in its email."}</span>}</span>
@@ -68,7 +68,7 @@ export function PrizesPanel({ detail, run, busy, base }: PanelProps) {
     if (await run("publish", () => hostApi(`${base}/winners`, "POST", { winners: list }), "Results are public")) { setEditing(false); setPicks(null); }
   };
   return (
-    <div className="max-w-xl space-y-3 rounded-xl border border-border bg-card p-4 sm:p-5">
+    <div className="max-w-3xl space-y-3">
       <h2 className="text-lg font-bold">Who won?</h2>
       <p className="text-sm text-muted-foreground">{suggested.length ? "Filled in from the matches. Check them, then publish." : "Choose the winners. When you enter match results, this fills in by itself."}</p>
       {tied && <p className="text-xs text-amber-900">Some teams are tied. Check the order.</p>}

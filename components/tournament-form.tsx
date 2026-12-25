@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Plus, X } from "lucide-react";
 import { ImagePick } from "@/components/image-pick";
-import { Field, Pill, area, caption, input, panel, place, problem } from "@/components/ui";
+import { Field, Pill, Section, area, caption, input, place, problem } from "@/components/ui";
 import { Button } from "@/components/ui/button";
 import { FieldError, invalidProps } from "@/components/ui/field-error";
 import { useHost } from "@/components/shell";
@@ -12,15 +12,6 @@ import { errorField } from "@/lib/api";
 import { HOST_FIELD_OF, POINT_PRESETS, ROOM_SIZE, defaultPoints, hostErrors, hostPayload, platformFee, type HostErrors, type HostForm } from "@/lib/setup";
 import { FORMAT_LABEL, GAMES, cleanPrizes, localDateTime, rupees, suggestedSchedule, type Format } from "@/lib/tournament-setup";
 import { cn } from "@/lib/utils";
-
-function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <section className={`${panel} space-y-4`}>
-      <div><h2 className="text-lg font-bold">{title}</h2>{hint && <p className="mt-0.5 text-sm text-muted-foreground">{hint}</p>}</div>
-      {children}
-    </section>
-  );
-}
 
 const TEAM_SIZES = [["1", "Solo"], ["2", "Duo"], ["4", "Squad of 4"], ["5", "Team of 5"]];
 const CHECK_IN = [["", "No check-in"], ["30", "From 30 minutes before"], ["60", "From 1 hour before"], ["120", "From 2 hours before"]];
@@ -98,7 +89,7 @@ export function OrganizerTournamentForm({ initial, status, hasEntries = false, d
   const fee = organizer.fee_free || status === "live" ? 0 : platformFee(rules, Number(form.teams) || 0, form.charge);
   const mayPublish = organizer.status === "verified";
   return (
-    <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void save(status === "live" ? "live" : mayPublish && !fee ? "published" : "draft"); }}>
+    <form onSubmit={(e) => { e.preventDefault(); void save(status === "live" ? "live" : mayPublish && !fee ? "published" : "draft"); }}>
       <Section title="Game and format">
         <div className="flex flex-wrap gap-2">
           {GAMES.map((g) => <Pill key={g.slug} on={form.game === g.slug} onClick={() => pickGame(g.slug)}>{g.label}</Pill>)}
@@ -210,7 +201,7 @@ export function OrganizerTournamentForm({ initial, status, hasEntries = false, d
         <div><span className={caption}>Banner (optional)</span><ImagePick kind="banner" label="Choose a wide picture" value={form.banner} onChange={(banner, bannerId) => patch({ banner, bannerId })} className="h-36 w-72" /><FieldError message={errors.banner} /></div>
       </Section>
 
-      <div className="sticky bottom-[58px] z-20 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-background px-4 py-3 sm:-mx-6 sm:px-6 lg:bottom-0 lg:mx-0 lg:px-0">
+      <div className="sticky bottom-[58px] z-20 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-card px-4 py-3 sm:-mx-6 sm:px-6 lg:bottom-0 lg:-mx-8 lg:px-8">
         {error ? <p role="alert" className="mr-auto text-sm font-medium text-red-700">{error}</p>
           : fee > 0 && <p className="mr-auto text-sm">Platform fee for this size: <strong>{rupees(fee)}</strong>. You pay it after you save the draft. {can("fees") && <Link href="/billing" target="_blank" className="font-semibold text-primary hover:underline">All fees</Link>}</p>}
         <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>

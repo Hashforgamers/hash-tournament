@@ -10,6 +10,10 @@ export const area = "w-full rounded-lg border border-border bg-card px-3 py-2 te
 export const caption = "mb-1 block text-sm font-semibold text-foreground";
 export const panel = "rounded-xl border border-border bg-card p-4 sm:p-5";
 
+/** A list over the full width of the page: rows with a line between them, no box. */
+export const rows = "-mx-4 divide-y divide-border border-y border-border sm:-mx-6 lg:-mx-8";
+export const rowPad = "px-4 sm:px-6 lg:px-8";
+
 export const shortTime = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 export const place = (n: number) => `${n}${n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"}`;
 export const problem = (cause: unknown) => (cause instanceof Error ? cause.message : "Something went wrong. Try again.");
@@ -30,7 +34,17 @@ export function Field({ id, label, hint, error, className, children }: {
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-xl border border-dashed border-foreground/20 px-4 py-10 text-center text-sm text-muted-foreground">{children}</p>;
+  return <p className="border-y border-border py-14 text-center text-sm text-muted-foreground">{children}</p>;
+}
+
+/** One part of a page: its title on the left, its content over the rest of the width. */
+export function Section({ title, hint, children }: { title: React.ReactNode; hint?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <section className="grid gap-x-10 gap-y-4 border-t border-border py-7 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)]">
+      <div><h2 className="text-lg font-bold leading-snug">{title}</h2>{hint && <div className="mt-1 text-sm text-muted-foreground">{hint}</div>}</div>
+      <div className="min-w-0 space-y-5">{children}</div>
+    </section>
+  );
 }
 
 /** One choice out of a few. */

@@ -15,6 +15,14 @@ import { FieldError } from "@/components/ui/field-error";
 import { hostApi, type HostMatch } from "@/lib/api";
 import { safeLink } from "@/lib/setup";
 import { localDateTime, roundName } from "@/lib/tournament-setup";
+import { cn } from "@/lib/utils";
+
+/** The lines from a match to the one its winner plays next. */
+const bracketLines = (round: number, slot: number, rounds: number) => cn(
+  round > 0 && "before:absolute before:right-full before:top-1/2 before:w-4 before:border-t before:border-white/25",
+  round < rounds - 1 && "after:absolute after:left-full after:h-1/2 after:w-4 after:border-r after:border-white/25",
+  round < rounds - 1 && (slot % 2 ? "after:bottom-1/2 after:rounded-br-lg after:border-b" : "after:top-1/2 after:rounded-tr-lg after:border-t"),
+);
 
 export function KnockoutPanel({ detail, run, busy, base }: PanelProps) {
   const { event, registrations, matches } = detail;
@@ -78,14 +86,14 @@ export function KnockoutPanel({ detail, run, busy, base }: PanelProps) {
           if (await confirmDialog(played ? "Clear the bracket? Every match result is lost." : "Clear the bracket? You can then change the teams and make it again.")) void run("clear", () => hostApi(`${base}/bracket`, "DELETE"), "Bracket cleared");
         }}>Clear bracket</Button>}
       </div>
-      <div className="flex gap-4 overflow-x-auto pb-3">
+      <div className="flex gap-8 overflow-x-auto pb-3">
         {rounds.map((list, index) => (
-          <section key={index} className="flex w-[250px] shrink-0 flex-col" aria-label={roundName(index + 1, last)}>
-            <h3 className="mb-2 flex items-center justify-between gap-2 text-sm font-bold">{roundName(index + 1, last)}
-              {can("run") && !locked && list.some((m) => !m.winner_team_id) && <button type="button" onClick={() => setRound(index + 1)} className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-semibold text-primary hover:bg-primary/10"><CalendarClock className="h-3.5 w-3.5" />Set times</button>}</h3>
-            <div className="flex flex-1 flex-col justify-around gap-2.5">
-              {list.map((m) => (
-                <div key={m.id}>
+          <section key={index} className="flex min-w-[240px] max-w-[400px] flex-1 flex-col" aria-label={roundName(index + 1, last)}>
+            <h3 className="mb-2 flex min-h-9 items-center justify-between gap-2 text-sm font-bold">{roundName(index + 1, last)}
+              {can("run") && !locked && list.some((m) => !m.winner_team_id) && <button type="button" onClick={() => setRound(index + 1)} className="inline-flex items-center gap-1 rounded px-1.5 min-h-9 font-semibold text-primary hover:bg-primary/10"><CalendarClock className="h-3.5 w-3.5" />Set times</button>}</h3>
+            <div className="grid flex-1 auto-rows-fr">
+              {list.map((m, slot) => (
+                <div key={m.id} className={cn("relative flex flex-col justify-center py-1.5", bracketLines(index, slot, rounds.length))}>
                   <MatchCard match={m} onOpen={can("results") && !locked && m.team_a_id && m.team_b_id ? () => setScoring(m) : undefined} />
                   {can("results") && !m.is_bye && !m.winner_team_id && !locked && (
                     <button type="button" onClick={() => setRoom(m)} className="mt-1 flex w-full items-center justify-between gap-2 rounded px-1.5 min-h-9 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">

@@ -33,7 +33,7 @@ function DisputeCard({ dispute: d, busy, canDecide, onDecide }: { dispute: Dispu
         <div><h3 className="break-words text-lg font-semibold">{d.team}</h3><p className="text-sm text-muted-foreground">{DISPUTE_TOPICS.find(([id]) => id === d.topic)?.[1]}, {shortTime(d.created_at)}</p></div><Badge variant={tone}>{label}</Badge>
       </div>
       <p className="whitespace-pre-wrap break-words text-sm">{d.body}</p>
-      {safeLink(d.proof_url) && <a className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline" href={safeLink(d.proof_url)!} target="_blank" rel="noopener noreferrer nofollow">Open the proof<ExternalLink className="h-4 w-4" /></a>}
+      {safeLink(d.proof_url) && <a className="inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-primary hover:underline" href={safeLink(d.proof_url)!} target="_blank" rel="noopener noreferrer nofollow">Open the proof<ExternalLink className="h-4 w-4" /></a>}
       {d.decision && <p className="whitespace-pre-wrap break-words border-l-[3px] border-primary pl-3 text-sm"><strong>{d.decided_by || "Host"}:</strong> {d.decision}</p>}
       {d.appeal && <p className="break-words text-sm"><strong>Complaint to Hash:</strong> {d.appeal}</p>}
       {d.final_decision && <p className="whitespace-pre-wrap break-words border-l-[3px] border-primary pl-3 text-sm"><strong>Hash:</strong> {d.final_decision}</p>}

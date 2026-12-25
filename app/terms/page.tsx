@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Brand } from "@/components/brand";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Terms for hosts and colleges", robots: { index: true, follow: true } };
+export const metadata: Metadata = { title: "Terms for hosts and colleges", description: "The terms for people and colleges that host esports tournaments with Hash Tournaments.", alternates: { canonical: "/terms" }, robots: { index: true, follow: true } };
 
 /** The version that `TERMS` in hfg-dashboard stores with each acceptance. Change both together. */
 const VERSION = "25 December 2026";

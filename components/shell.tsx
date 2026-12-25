@@ -21,7 +21,7 @@ export const STATUS: Record<HostStatus, { label: string; tone: "neutral" | "info
   rejected: { label: "Needs changes", tone: "warning" }, suspended: { label: "Suspended", tone: "danger" },
 };
 const NAV: { href: string; label: string; short: string; icon: typeof Trophy; needs: Can | null }[] = [
-  { href: "/", label: "Tournaments", short: "Play", icon: Trophy, needs: null },
+  { href: "/", label: "Tournaments", short: "Events", icon: Trophy, needs: null },
   { href: "/verification", label: "Verification", short: "Verify", icon: BadgeCheck, needs: "owner" },
   { href: "/profile", label: "Organization", short: "Profile", icon: Building2, needs: "view" },
   { href: "/team", label: "Team and roles", short: "Team", icon: Users, needs: "view" },

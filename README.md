@@ -23,6 +23,7 @@ npm run dev
 | `DASHBOARD_API_URL` | Yes | Address of hfg-dashboard |
 | `DEMO_PROXY_SECRET` | In production | Same value as on hfg-dashboard, so its sign-in limits count each visitor |
 | `NEXT_PUBLIC_WEBSITE_URL` | No | Public website for links, QR codes and posters. Default: https://www.hashforgamers.com |
+| `NEXT_PUBLIC_GA_ID` | No | Google Analytics property. Default: the one of the website. Only sends from hashforgamers.com addresses |
 
 On hfg-dashboard, set `ORGANIZER_URL` to the address of this site, because emails to hosts link to it.
 
@@ -32,3 +33,4 @@ On hfg-dashboard, set `ORGANIZER_URL` to the address of this site, because email
 - `components`: one file for each part of a tournament (teams, knockout, groups, room, prizes, updates).
 - `lib/api.ts`: calls and types. `lib/setup.ts` and `lib/tournament-setup.ts`: form rules and points.
 - `proxy.ts`: forwards `/api/host` to hfg-dashboard and nothing else.
+- `lib/analytics.ts`: what Google Analytics gets. Pages behind a private link load no analytics.

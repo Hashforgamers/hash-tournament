@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Plus, ScanLine } from "lucide-react";
 import { useHost } from "@/components/shell";
-import { Empty, panel, problem } from "@/components/ui";
+import { Empty, Section, problem, rowPad, rows as list } from "@/components/ui";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,15 +36,15 @@ export default function OrganizerHome() {
         : !rows ? <HashLoader label="Loading tournaments…" />
         : !rows.length ? <Empty>No tournaments yet. {can("run") ? "Create your first one. You can save a draft and publish it later." : "They appear here when your team creates one."}</Empty>
         : (
-          <ul className="space-y-2.5">
+          <ul className={list}>
             {sorted.map((e) => {
               const start = new Date(e.start_at), n = e.entries_count || 0;
               return (
-                <li key={e.id} className="relative flex items-stretch overflow-hidden rounded-xl border border-border bg-card focus-within:ring-2 focus-within:ring-primary hover:border-foreground/40">
-                  <div className="flex w-[68px] shrink-0 flex-col items-center justify-center bg-muted/70 py-3 text-center" aria-hidden>
-                    <span className="text-xs font-semibold">{start.toLocaleDateString("en-IN", { month: "short" })}</span><span className="narrow text-3xl font-extrabold tabular-nums">{start.getDate()}</span>
+                <li key={e.id} className={`${rowPad} relative flex items-center gap-4 py-3.5 focus-within:bg-muted/60 hover:bg-muted/60 sm:gap-6`}>
+                  <div className="flex w-12 shrink-0 flex-col items-center self-start text-center leading-none lg:self-center" aria-hidden>
+                    <span className="text-xs font-semibold">{start.toLocaleDateString("en-IN", { month: "short" })}</span><span className="narrow mt-1 text-3xl font-extrabold tabular-nums">{start.getDate()}</span>
                   </div>
-                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-2 lg:grid lg:grid-cols-[minmax(0,1fr)_280px_120px_96px]">
                     <div className="min-w-0 flex-1 basis-56">
                       <Link href={can("view") ? `/tournaments/${e.id}` : `/tournaments/${e.id}/gate`} className="narrow break-words text-xl font-bold after:absolute after:inset-0 focus-visible:outline-none">{e.title}</Link>
                       <p className="text-sm text-muted-foreground">{gameLabel(e.game)}, {start.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}, {e.venue_type === "venue" ? e.venue : "online"}{e.prize_pool ? `, ${rupees(e.prize_pool)} in prizes` : ""}</p>
@@ -71,19 +71,24 @@ function NotVerified() {
   const { me: { organizer }, can } = useHost();
   const waiting = organizer.status === "submitted";
   return (
-    <section className={`${panel} mx-auto max-w-2xl sm:p-8`}>
-      <h1 className="narrow text-3xl font-bold">{waiting ? "Hash is checking your application" : organizer.status === "rejected" ? "Hash asked for changes" : "First, get verified"}</h1>
-      <p className="mt-3">{waiting ? "You get an email with the answer. After that you can create your first tournament here."
-        : organizer.status === "rejected" ? organizer.review_note
-        : "Hash checks every host before they can create a tournament, so players find only real ones."}</p>
-      {!waiting && organizer.status === "draft" && (
-        <ul className="mt-4 list-disc space-y-1 pl-5 text-sm">
-          <li>Your name, city and one link to your community</li><li>PAN card and one photo ID</li>
-          <li>For a college: approval from a faculty member with an official college email</li><li>The verification fee, paid once</li>
-        </ul>
-      )}
-      {can("owner") ? <Button asChild size="lg" className="mt-6"><Link href="/verification">{waiting ? "See what you sent" : organizer.missing.length ? "Continue verification" : "Check and send"}</Link></Button>
-        : <p className="mt-6 text-sm text-muted-foreground">An owner of your team does this.</p>}
-    </section>
+    <>
+      <PageHeader title={waiting ? "Hash is checking your application" : organizer.status === "rejected" ? "Hash asked for changes" : "First, get verified"}
+        description={waiting ? "You get an email with the answer. After that you can create your first tournament here."
+          : organizer.status === "rejected" ? organizer.review_note
+          : "Hash checks every host before they can create a tournament, so players find only real ones."}
+        actions={can("owner") && <Button asChild size="lg"><Link href="/verification">{waiting ? "See what you sent" : organizer.missing.length ? "Continue verification" : "Check and send"}</Link></Button>} />
+      <div>
+        {!waiting && <Section title="What you need">
+          <ul className="grid gap-x-10 gap-y-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[["Your details", "Name, city and one link to your community."], ["PAN card and photo ID", "Hash looks at them once and then deletes the files."],
+              ["Approval, for a college", "From a faculty member with an official college email."], ["The verification fee", "You pay it once."]].map(([title, text]) => <li key={title}><p className="font-semibold">{title}</p><p className="text-sm text-muted-foreground">{text}</p></li>)}
+          </ul>
+        </Section>}
+        <Section title="After that">
+          <p className="max-w-2xl text-sm">You create tournaments, take entries, scan passes at the gate, enter results and pay prizes, all from here.</p>
+          {!can("owner") && <p className="text-sm text-muted-foreground">An owner of your team does the verification.</p>}
+        </Section>
+      </div>
+    </>
   );
 }

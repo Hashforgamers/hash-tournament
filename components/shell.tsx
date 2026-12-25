@@ -73,13 +73,13 @@ export function OrganizerShell({ children }: { children: React.ReactNode }) {
           </div>
         </aside>
 
-        <div className="min-w-0">
+        <div className="min-h-dvh min-w-0 bg-card">
           <header className="no-print sticky top-0 z-30 flex items-center gap-2.5 bg-rail px-4 py-2 text-white lg:hidden">
             <Link href="/" aria-label="Tournaments"><Image src="/hash_for_gamer_logo.png" alt="" width={32} height={32} className="rounded-md" /></Link>
             <span className="narrow min-w-0 truncate text-base font-bold">{organizer.name || "New host"}</span><Badge variant={status.tone}>{status.label}</Badge>
             <button type="button" aria-label="Sign out" onClick={signOut} className="ml-auto grid h-10 w-10 place-items-center rounded-lg hover:bg-white/10"><LogOut className="h-[18px] w-[18px]" /></button>
           </header>
-          <main className="mx-auto max-w-[1180px] space-y-5 px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
+          <main className="space-y-5 px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
             {organizer.status === "suspended" && (
               <Note tone="danger" title="Hash has suspended this account">
                 {organizer.review_note || "Contact Hash support."} You can still see everything, cancel tournaments and mark prizes as paid.

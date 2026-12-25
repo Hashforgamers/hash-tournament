@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { confirmDialog } from "@/components/confirm-dialog";
 import { useHost } from "@/components/shell";
-import { Empty, Field, input, panel, problem, shortTime, useRun } from "@/components/ui";
+import { Empty, Field, input, problem, rowPad, rows, Section, shortTime, useRun } from "@/components/ui";
 import { ActivityList } from "@/components/updates";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -59,7 +59,7 @@ export default function TeamPage() {
     <>
       <PageHeader title="Team and roles" description="Everyone signs in with their own email on their own phone, tablet or laptop. You see who did what." />
       {owner && (
-        <form onSubmit={add} className={`${panel} grid items-start gap-3 sm:grid-cols-[1.4fr_1fr_1fr_auto]`}>
+        <form onSubmit={add} className="grid items-start gap-3 border-t border-border pt-5 sm:grid-cols-[1.4fr_1fr_1fr_auto]">
           <Field id="m-email" label="Email" error={errors.email}>{(p) => <input {...p} type="email" className={input} maxLength={254} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />}</Field>
           <Field id="m-name" label="Name" error={errors.name}>{(p) => <input {...p} className={input} maxLength={120} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />}</Field>
           <Field id="m-role" label="Role" error={errors.role}>{(p) => <select {...p} className={input} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as HostRole })}>{ROLES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select>}</Field>
@@ -67,38 +67,37 @@ export default function TeamPage() {
           <p className="text-sm text-muted-foreground sm:col-span-4">{ROLES.find(([id]) => id === form.role)![2]}</p>
         </form>
       )}
-      <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+      <ul className={rows}>
         {team.map((m) => (
-          <li key={m.id} className="flex items-center gap-3 px-4 py-2.5">
-            <span className="min-w-0 flex-1 break-words">
+          <li key={m.id} className={`${rowPad} flex items-center gap-3 py-3`}>
+            <span className="min-w-0 flex-1 break-words lg:grid lg:grid-cols-3 lg:items-center lg:gap-6">
               <span className="block text-sm font-semibold">{m.name || m.email}{m.id === me.member.id && <span className="font-normal text-muted-foreground"> (you)</span>}</span>
-              {m.name && <span className="block truncate text-xs text-muted-foreground" title={m.email}>{m.email}</span>}
-              <span className="block text-xs text-muted-foreground">{m.last_login_at ? `Last here ${shortTime(m.last_login_at)}` : "Has not signed in yet"}</span>
+              {m.name ? <span className="block truncate text-xs text-muted-foreground lg:text-sm" title={m.email}>{m.email}</span> : <span className="hidden lg:block" />}
+              <span className="block text-xs text-muted-foreground lg:text-sm">{m.last_login_at ? `Last here ${shortTime(m.last_login_at)}` : "Has not signed in yet"}</span>
             </span>
             {owner ? <select aria-label={`Role of ${m.name || m.email}`} className={cn(input, "w-32")} value={m.role} disabled={!!busy}
               onChange={(e) => run(`role-${m.id}`, () => hostApi(`/team/${m.id}`, "PATCH", { role: e.target.value }), "Role changed")}>{ROLES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select>
               : <Badge variant="neutral">{ROLES.find(([id]) => id === m.role)?.[1]}</Badge>}
+            {owner && m.id === me.member.id && <span className="hidden w-9 lg:block" />}
             {owner && m.id !== me.member.id && <Button type="button" size="icon-sm" variant="ghost" aria-label={`Remove ${m.name || m.email}`} disabled={!!busy}
               onClick={async () => { if (await confirmDialog(`Remove ${m.name || m.email}? They are signed out at once.`)) void run(`rm-${m.id}`, () => hostApi(`/team/${m.id}`, "DELETE"), "Removed"); }}><X /></Button>}
           </li>
         ))}
       </ul>
-      <section className={panel}>
-        <h2 className="text-lg font-bold">What each role can do</h2>
-        <dl className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">{ROLES.map(([id, label, text]) => <div key={id}><dt className="font-semibold">{label}</dt><dd className="text-sm text-muted-foreground">{text}</dd></div>)}</dl>
-      </section>
       <div>
+      <Section title="What each role can do">
+        <dl className="grid gap-x-10 gap-y-4 sm:grid-cols-2 2xl:grid-cols-5">{ROLES.map(([id, label, text]) => <div key={id}><dt className="font-semibold">{label}</dt><dd className="text-sm text-muted-foreground">{text}</dd></div>)}</dl>
+      </Section>
+      <Section title="Your sign-in" hint="Use this when you lost a phone.">
         <Button type="button" size="sm" variant="outline" disabled={!!busy} onClick={async () => {
           if (!(await confirmDialog("Sign out on every phone and computer where you are signed in?"))) return;
           if (await run("out", () => hostApi("/auth/sign-out-everywhere", "POST"))) { clearHostToken(); router.replace("/login"); }
         }}><LogOut />Sign me out everywhere</Button>
-      </div>
+      </Section>
       {log.length > 0 && (
-        <section className={panel}>
-          <h2 className="text-lg font-bold">Latest changes</h2>
-          <ActivityList rows={log} />
-        </section>
+        <Section title="Latest changes"><ActivityList rows={log} /></Section>
       )}
+      </div>
     </>
   );
 }

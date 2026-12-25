@@ -71,10 +71,10 @@ export function GroupsPanel({ detail, run, busy, base }: PanelProps) {
         </div>
       )}
 
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-        <section aria-label="Matches" className="space-y-2">
+      <div className="grid items-start gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+        <section aria-label="Matches" className="divide-y divide-border border-y border-border">
           {!group.lobbies.length ? <Empty>No matches yet.{can("run") && !over ? " Use Add matches to set maps and times for every group." : ""}</Empty> : group.lobbies.map((l) => (
-            <div key={l.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2">
+            <div key={l.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
               <span>
                 <span className="flex items-center gap-2 text-sm font-semibold">Match {l.match_number}{l.map_name ? `, ${l.map_name}` : ""}{l.results_at && <Badge variant="success">Done</Badge>}</span>
                 <span className="text-xs text-muted-foreground">{l.scheduled_at ? shortTime(l.scheduled_at) : "No time yet"}{!l.results_at && l.room_released_at ? ", room sent" : ""}</span>
@@ -90,7 +90,7 @@ export function GroupsPanel({ detail, run, busy, base }: PanelProps) {
             </div>
           ))}
         </section>
-        <section aria-label={`Table of ${group.name}`} className="overflow-x-auto rounded-xl border border-border bg-card">
+        <section aria-label={`Table of ${group.name}`} className="overflow-x-auto border-y border-border">
           <table className="w-full text-sm sm:min-w-[430px]">
             <thead className="bg-muted/50 text-xs text-muted-foreground"><tr><th className="px-2 py-1.5 text-left font-medium">#</th><th className="px-2 py-1.5 text-left font-medium">Team</th><th className={`${cell} hidden font-medium sm:table-cell`}>Played</th><th className={`${cell} font-medium`}>Wins</th><th className={`${cell} hidden font-medium sm:table-cell`}>Place</th><th className={`${cell} font-medium`}>Kills</th><th className={`${cell} font-medium`}>Total</th></tr></thead>
             <tbody className="divide-y divide-border">
@@ -130,7 +130,7 @@ function FirstDraw({ event, confirmed, here, waiting, busy, onDraw }: { event: H
   const n = Number(groups);
   const valid = Number.isInteger(n) && n >= 1 && count >= Math.max(2, n);
   return (
-    <div className="max-w-xl space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5">
+    <div className="space-y-4">
       <div><h3 className="text-lg font-bold">Draw the groups</h3><p className="mt-1 text-sm text-muted-foreground">Do this when entries are complete. After that you cannot add or take out teams, unless you delete the groups.</p></div>
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={onlyHere} onChange={(e) => setOnlyHere(e.target.checked)} /><span>Only teams that checked in <span className="text-muted-foreground">({here} of {confirmed})</span></span></label>
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} /><span>Random draw <span className="text-muted-foreground">(off: in the order they entered)</span></span></label>

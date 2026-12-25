@@ -6,7 +6,7 @@ import { ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { ImagePick } from "@/components/image-pick";
 import { useHost } from "@/components/shell";
-import { Field, Pill, area, caption, input, panel, problem } from "@/components/ui";
+import { Field, Pill, Section, area, caption, input, problem } from "@/components/ui";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field-error";
@@ -65,13 +65,12 @@ export default function ProfilePage() {
   const loose = Object.entries(errors).find(([key]) => !known.includes(key))?.[1];
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="space-y-4">
+    <form onSubmit={(e) => { e.preventDefault(); void submit(); }} >
       <PageHeader title="Organization"
-        
         actions={organizer.status === "verified" && organizer.slug && <Button type="button" variant="outline" asChild><a href={`${WEBSITE_URL}/organizers/${organizer.slug}`} target="_blank" rel="noopener noreferrer"><ExternalLink />Public page</a></Button>} />
 
-      <section className={`${panel} space-y-4`}>
-        <h2 className="text-lg font-bold">What players see</h2>
+      <div className="mt-5" />
+      <Section title="What players see" hint="Your name and logo are on every tournament and on your public page.">
         <div className="flex flex-wrap items-start gap-4">
           <ImagePick kind="logo" label="Logo" value={form.logo_url} disabled={locked} onChange={(url) => patch({ logo_url: url })} className="h-20 w-20" />
           <div className="grid min-w-[240px] flex-1 gap-3 sm:grid-cols-2">
@@ -93,17 +92,18 @@ export default function ProfilePage() {
           <input aria-label="Other games" className={cn(input, "mt-2 max-w-sm")} maxLength={200} disabled={locked} placeholder="Other games, with a comma between them" value={form.other} onChange={(e) => patch({ other: e.target.value })} />
           <FieldError message={errors.games} className="mt-1" />
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
+      </Section>
+      <Section title="Links" hint="At least one, so players can find your community.">
+        <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
           {text("instagram_url", "Instagram", { placeholder: "instagram.com/yourpage" })}
           {text("discord_url", "Discord", { placeholder: "discord.gg/yourserver" })}
           {text("youtube_url", "YouTube", { placeholder: "youtube.com/@yourchannel" })}
           {text("website_url", "Website", { placeholder: "yourteam.com" })}
         </div>
-      </section>
+      </Section>
 
-      <section className={`${panel} space-y-4`}>
-        <h2 className="text-lg font-bold">Only for Hash</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+      <Section title="Only for Hash" hint="Players never see this.">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {text("contact_name", "Contact person", { max: 120 })}
           {text("phone", "Phone number", { max: 20, hint: "Hash may call to check who you are." })}
           {text("registration_number", "Company or GST number (if you have one)", { max: 80 })}
@@ -111,10 +111,10 @@ export default function ProfilePage() {
         <Field id="o-experience" label="Tournaments you ran before" error={errors.experience} hint="Links to past brackets, streams or result posts make the check faster.">
           {(props) => <textarea {...props} rows={3} maxLength={2000} className={area} disabled={locked} value={form.experience} onChange={(e) => patch({ experience: e.target.value })} />}
         </Field>
-      </section>
+      </Section>
 
       {!locked && (
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
           <FieldError message={loose} className="mr-auto" />
           <Button type="submit" loading={saving}>{applying ? "Save and continue" : "Save"}</Button>
         </div>

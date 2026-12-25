@@ -6,7 +6,7 @@ import { confirmDialog } from "@/components/confirm-dialog";
 import { ImagePick } from "@/components/image-pick";
 import { useHost } from "@/components/shell";
 import type { PanelProps } from "@/components/teams";
-import { Empty, Field, copy, input, panel, problem } from "@/components/ui";
+import { Empty, Field, copy, input, problem } from "@/components/ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -34,9 +34,9 @@ export function SponsorsPanel({ detail, run, busy, base }: PanelProps) {
         {edit && <Button onClick={() => setEditing("new")}><Plus />Add sponsor</Button>}
       </div>
       {!sponsors.length ? <Empty>No sponsors yet. Add a brand, write what it gets, and send it a page where it can accept.</Empty> : (
-        <ul className="grid items-start gap-3 lg:grid-cols-2">
+        <ul className="grid items-start gap-x-10 gap-y-6 lg:grid-cols-2 2xl:grid-cols-3">
           {sponsors.map((s) => (
-            <li key={s.id} className={`${panel} space-y-3`}>
+            <li key={s.id} className="space-y-3 border-t border-border pt-4">
               <div className="flex items-start gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {s.logo_url && <img src={s.logo_url} alt="" className="h-12 w-16 shrink-0 object-contain" />}

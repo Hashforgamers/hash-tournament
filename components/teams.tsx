@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Check, Download, Mail, Pencil, Plus, Search, UserCheck, X } from "lucide-react";
 import { confirmDialog } from "@/components/confirm-dialog";
 import { useHost } from "@/components/shell";
-import { Empty, area, caption, input, problem, shortTime, type Run } from "@/components/ui";
+import { Empty, area, caption, input, problem, shortTime, type Run, rowPad, rows } from "@/components/ui";
 import { EntryDialog } from "@/components/entry-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -91,12 +91,12 @@ export function TeamsPanel({ detail, run, busy, base }: PanelProps) {
       )}
 
       {!shown.length ? <Empty>{active.length ? "No team fits this search." : event.status === "draft" ? "Publish the tournament to open entries." : "No teams yet. Share the link, or add teams here."}</Empty> : (
-        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+        <ul className={rows}>
           {shown.map((r) => {
             const paid = r.payment_status === "paid", name = r.team_name || r.contact_name || "Team", pending = r.status === "pending";
             return (
-              <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-                <div className="min-w-0 flex-1 basis-60">
+              <li key={r.id} className={cn(rowPad, "flex flex-wrap items-center gap-x-6 gap-y-2 py-3 hover:bg-muted/40")}>
+                <div className="min-w-0 flex-1 basis-60 xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)] xl:items-center xl:gap-x-8">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="narrow break-words text-lg font-bold">{name}</span>
                     {pending && <Badge variant="warning">Waiting</Badge>}
@@ -105,10 +105,10 @@ export function TeamsPanel({ detail, run, busy, base }: PanelProps) {
                   </div>
                   <p className="break-words text-sm text-muted-foreground">{r.players?.length ? r.players.join(", ") : "No player names"}</p>
                   <p className="break-words text-xs text-muted-foreground">{[r.contact_name !== name ? r.contact_name : null, r.contact_phone, r.contact_email].filter(Boolean).join(", ") || "No contact details"}</p>
-                  {fee && r.payment_reference && cashier && <p className="mt-1 break-all text-sm">Payment number <strong>{r.payment_reference}</strong>{r.payment_sent_at && `, sent ${shortTime(r.payment_sent_at)}`}</p>}
-                  {r.notes && <p className="text-xs italic text-muted-foreground">{r.notes}</p>}
+                  {fee && r.payment_reference && cashier && <p className="mt-1 break-all text-sm xl:col-span-3">Payment number <strong>{r.payment_reference}</strong>{r.payment_sent_at && `, sent ${shortTime(r.payment_sent_at)}`}</p>}
+                  {r.notes && <p className="text-xs italic text-muted-foreground xl:col-span-3">{r.notes}</p>}
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center justify-end gap-1.5">
                   {pending && manager && open && !drawn && <>
                     {(!fee || paid) && <Button type="button" size="sm" disabled={!!busy} onClick={() => decide([r], true, `${name} is in`)}>Accept</Button>}
                     <Button type="button" size="sm" variant="outline" disabled={!!busy} onClick={async () => { if (await confirmDialog(`Refuse ${name}?${paid && fee ? " They paid, so return the fee." : ""}`)) void decide([r], false, `${name} was refused`); }}>Refuse</Button>

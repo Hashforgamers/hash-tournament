@@ -9,7 +9,7 @@ import { confirmDialog } from "@/components/confirm-dialog";
 import { PageHeader } from "@/components/page-header";
 import { Scanner } from "@/components/scanner";
 import { useHost } from "@/components/shell";
-import { Empty, input, panel, problem, shortTime } from "@/components/ui";
+import { Empty, input, problem, shortTime } from "@/components/ui";
 import { Button } from "@/components/ui/button";
 import { HashLoader } from "@/components/ui/hash-loader";
 import { hostApi, type GateList, type GatePass, type ScanResult } from "@/lib/api";
@@ -67,20 +67,20 @@ export default function GatePage() {
     <>
       <PageHeader title="Gate" description={<>{can("view") ? <Link href={base} className="font-semibold text-primary hover:underline">{list.event.title}</Link> : list.event.title}{list.event.venue ? `, ${list.event.venue}` : ""}</>}
         actions={<p className="text-sm"><strong className="narrow text-3xl font-extrabold tabular-nums">{list.inside}</strong> of {list.players} players are in</p>} />
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+      <div className="grid items-start gap-x-10 gap-y-5 border-t border-border pt-5 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
         <div className="space-y-3 lg:sticky lg:top-6">
           <div aria-live="assertive">{shown && <Result shown={shown} onUndo={undo} />}</div>
           {camera && <Scanner paused={busy} onCode={scan} />}
           <Button size="lg" className="w-full" variant={camera ? "outline" : "default"} disabled={closed} onClick={() => { setCamera(!camera); setShown(null); }}>{camera ? <><CameraOff />Close the camera</> : <><Camera />Scan passes</>}</Button>
           {closed && <p className="text-sm text-muted-foreground">Entries are closed for this tournament.</p>}
         </div>
-        <section className={panel} aria-label="Players">
+        <section aria-label="Players">
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (code.length === 8) void scan(code); }}>
             <div className="relative min-w-0 flex-1"><Search aria-hidden className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input aria-label="Name, team or code" className={`${input} pl-9`} placeholder="Name, team or code" autoComplete="off" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
             {/^[0-9a-f]{8}$/.test(code) && <Button type="submit" loading={busy}>Check code</Button>}
           </form>
           {!list.teams.length ? <p className="py-8 text-center text-sm text-muted-foreground">No team is confirmed yet.</p> : !teams.length ? <p className="py-8 text-center text-sm text-muted-foreground">Nobody fits this search.</p> : (
-            <ul className="mt-4 space-y-4">
+            <ul className="mt-5 grid items-start gap-x-10 gap-y-6 xl:grid-cols-2 2xl:grid-cols-3">
               {teams.map((t) => (
                 <li key={t.registration_id}>
                   <h2 className="narrow flex items-baseline justify-between gap-3 border-b border-border pb-1 text-lg font-bold"><span className="break-words">{t.team}</span><span className="text-sm font-semibold tabular-nums text-muted-foreground">{t.players.filter((p) => p.checked_in_at).length}/{t.players.length}</span></h2>

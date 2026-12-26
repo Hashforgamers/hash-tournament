@@ -1,3 +1,5 @@
+import { gatewayFetch, isGatewayUrl } from "@/lib/api-gateway"
+
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS"
 
 export class ApiError extends Error {
@@ -131,7 +133,8 @@ export async function httpJson<T = unknown>(url: string, options: HttpJsonOption
     for (let attempt = 0; attempt <= retries; attempt += 1) {
       const { signal, cleanup } = withTimeoutSignal(timeoutMs, options.signal)
       try {
-        const response = await fetch(url, { ...options, method, signal })
+        const init = { ...options, method, signal }
+        const response = await (isGatewayUrl(url) ? gatewayFetch(url, init, fetch) : fetch(url, init))
         const body = await parseResponseBody<unknown>(response, parseAs)
 
         if (!response.ok) {

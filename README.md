@@ -32,5 +32,7 @@ On hfg-dashboard, set `ORGANIZER_URL` to the address of this site, because email
 - `app/(desk)`: the pages after sign-in. `app/login`: the sign-in.
 - `components`: one file for each part of a tournament (teams, knockout, groups, room, prizes, updates).
 - `lib/api.ts`: calls and types. `lib/setup.ts` and `lib/tournament-setup.ts`: form rules and points.
-- `proxy.ts`: forwards `/api/host` to hfg-dashboard and nothing else.
+- `app/api/g`, `lib/api-gateway.ts`: on the live site every call goes scrambled to `/api/g`, so DevTools shows no addresses or data.
+  This only discourages looking; hfg-dashboard still checks every call. `NEXT_PUBLIC_API_GATEWAY=false` turns it off.
+- `proxy.ts`: forwards `/api/host` to hfg-dashboard and nothing else. Local development and uploads above 4 MB use it.
 - `lib/analytics.ts`: what Google Analytics gets. Pages behind a private link load no analytics.
